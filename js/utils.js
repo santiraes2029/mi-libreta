@@ -127,5 +127,9 @@ export function toast(texto, accion) {
   temporizadorToast = setTimeout(ocultar, accion ? 5000 : 2800);
 }
 
+/** Dos columnas en ordenador (cifras a la izquierda, listas a la derecha); una sola en el móvil. */
+export const columnas = (lateral, principal) =>
+  `<div class="lateral">${lateral}</div><div class="principal">${principal}</div>`;
+
 export const barra = (fraccion, color = 'var(--primario)') =>
   `<div class="barra-progreso" style="--c:${color}"><span style="width:${Math.max(0, Math.min(1, fraccion)) * 100}%"></span></div>`;

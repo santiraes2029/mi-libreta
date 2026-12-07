@@ -4,7 +4,7 @@ import { db, guardar } from './storage.js';
 import {
   sobrePorId, uid, euros, aCentimos, aTextoImporte, esc, suma, abrirHoja, cerrarHoja,
   cabeceraHoja, campoImporte, errorHoja, toast, registrar, repintar, claveDia, claveMes,
-  desdeClaveDia, sumarMeses, mesLargo, nombreDia, fechaCorta,
+  desdeClaveDia, sumarMeses, mesLargo, nombreDia, fechaCorta, columnas,
 } from './utils.js';
 
 // ================= Datos =================
@@ -202,23 +202,28 @@ let pestana = 'movimientos';
 
 export function render(el) {
   if (mesVista > claveMes()) mesVista = claveMes();
-  el.innerHTML = `
+  const segmento = `
     <div class="segmento" role="tablist">
       <button role="tab" aria-selected="${pestana === 'movimientos'}" data-accion="gastos-pestana" data-p="movimientos">Movimientos</button>
       <button role="tab" aria-selected="${pestana === 'fijos'}" data-accion="gastos-pestana" data-p="fijos">Gastos fijos</button>
-    </div>
-    ${pestana === 'movimientos' ? htmlMovimientos() : htmlFijos()}
+    </div>`;
+  const { lateral, principal } = pestana === 'movimientos' ? htmlMovimientos() : htmlFijos();
+  el.innerHTML = `${columnas(segmento + lateral, principal)}
     <button class="fab" data-accion="nuevo-gasto" aria-label="Añadir gasto">+</button>`;
 }
 
-function htmlMovimientos() {
-  const delMes = (x) => claveMes(new Date(x.fecha)) === mesVista;
-  const gastos = db.estado.gastos.filter(delMes);
-  const ingresos = db.estado.ingresos.filter(delMes);
-  const movs = [
-    ...gastos.map((g) => ({ ...g, tipo: 'gasto' })),
-    ...ingresos.map((i) => ({ ...i, tipo: 'ingreso' })),
+/** Gastos e ingresos mezclados, del más reciente al más antiguo. */
+export function movimientos(filtro = () => true) {
+  return [
+    ...db.estado.gastos.filter(filtro).map((g) => ({ ...g, tipo: 'gasto' })),
+    ...db.estado.ingresos.filter(filtro).map((i) => ({ ...i, tipo: 'ingreso' })),
   ].sort((a, b) => b.fecha.localeCompare(a.fecha));
+}
+
+function htmlMovimientos() {
+  const movs = movimientos((x) => claveMes(new Date(x.fecha)) === mesVista);
+  const gastado = suma(movs.filter((m) => m.tipo === 'gasto'));
+  const ingresado = suma(movs.filter((m) => m.tipo === 'ingreso'));
 
   const porDia = new Map();
   for (const m of movs) {
@@ -227,24 +232,26 @@ function htmlMovimientos() {
     porDia.get(k).push(m);
   }
 
-  return `
-    <div class="nav-mes">
-      <button class="icono" data-accion="gastos-mes" data-d="-1" aria-label="Mes anterior">‹</button>
-      <h2>${mesLargo(mesVista)}</h2>
-      <button class="icono" data-accion="gastos-mes" data-d="1" aria-label="Mes siguiente" ${mesVista >= claveMes() ? 'disabled' : ''}>›</button>
-    </div>
-    <div class="dos-cifras">
-      <div class="tarjeta"><small>Gastado</small><strong class="negativo">${euros(suma(gastos))}</strong></div>
-      <div class="tarjeta"><small>Ingresado</small><strong class="positivo">${euros(suma(ingresos))}</strong></div>
-    </div>
-    ${movs.length === 0
+  return {
+    lateral: `
+      <div class="nav-mes">
+        <button class="icono" data-accion="gastos-mes" data-d="-1" aria-label="Mes anterior">‹</button>
+        <h2>${mesLargo(mesVista)}</h2>
+        <button class="icono" data-accion="gastos-mes" data-d="1" aria-label="Mes siguiente" ${mesVista >= claveMes() ? 'disabled' : ''}>›</button>
+      </div>
+      <div class="dos-cifras">
+        <div class="tarjeta"><small>Gastado</small><strong class="negativo">${euros(gastado)}</strong></div>
+        <div class="tarjeta"><small>Ingresado</small><strong class="positivo">${euros(ingresado)}</strong></div>
+      </div>`,
+    principal: movs.length === 0
       ? '<div class="vacio"><p>🧾</p><p>No hay movimientos este mes.</p><button class="btn primario" data-accion="nuevo-gasto">+ Apuntar un gasto</button></div>'
       : [...porDia].map(([dia, lista]) => `
           <h3 class="dia">${nombreDia(desdeClaveDia(dia))}</h3>
-          <div class="lista">${lista.map(htmlMovimiento).join('')}</div>`).join('')}`;
+          <div class="lista">${lista.map(htmlMovimiento).join('')}</div>`).join(''),
+  };
 }
 
-function htmlMovimiento(m) {
+export function htmlMovimiento(m) {
   if (m.tipo === 'ingreso') {
     return `
       <button class="mov" data-accion="ver-ingreso" data-id="${m.id}">
@@ -265,21 +272,22 @@ function htmlMovimiento(m) {
 
 function htmlFijos() {
   const fijos = [...db.estado.fijos].sort((a, b) => a.diaDelMes - b.diaDelMes);
-  const total = suma(fijos);
-  return `
-    <div class="dos-cifras">
-      <div class="tarjeta"><small>Fijos al mes</small><strong>${euros(total)}</strong></div>
-      <div class="tarjeta"><small>🏠 Sobre Fijos</small><strong class="${db.estado.sobres.fijos < 0 ? 'negativo' : ''}">${euros(db.estado.sobres.fijos)}</strong></div>
-    </div>
-    ${fijos.length === 0
+  return {
+    lateral: `
+      <div class="dos-cifras">
+        <div class="tarjeta"><small>Fijos al mes</small><strong>${euros(suma(fijos))}</strong></div>
+        <div class="tarjeta"><small>🏠 Sobre Fijos</small><strong class="${db.estado.sobres.fijos < 0 ? 'negativo' : ''}">${euros(db.estado.sobres.fijos)}</strong></div>
+      </div>
+      <button class="btn secundario ancho" data-accion="nuevo-fijo">+ Añadir gasto fijo</button>`,
+    principal: fijos.length === 0
       ? '<div class="vacio"><p>🔁</p><p>Apunta una vez tus gastos de cada mes (alquiler, móvil, Netflix…) y se descontarán solos.</p></div>'
       : `<div class="lista">${fijos.map((f) => `
           <button class="mov" data-accion="editar-fijo" data-id="${f.id}">
             <span class="mov-icono" style="--c:var(--c-fijos)">🔁</span>
             <span class="mov-texto"><strong>${esc(f.nombre)}</strong><small>Día ${f.diaDelMes} · próximo: ${fechaCorta(proximoCobro(f))}</small></span>
             <span class="mov-importe">${euros(f.importe)}</span>
-          </button>`).join('')}</div>`}
-    <button class="btn secundario ancho" data-accion="nuevo-fijo">+ Añadir gasto fijo</button>`;
+          </button>`).join('')}</div>`,
+  };
 }
 
 registrar({

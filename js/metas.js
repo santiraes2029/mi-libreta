@@ -3,7 +3,7 @@
 import { db, guardar } from './storage.js';
 import {
   uid, euros, aCentimos, aTextoImporte, esc, suma, abrirHoja, cerrarHoja, cabeceraHoja, campoImporte,
-  errorHoja, toast, registrar, barra,
+  errorHoja, toast, registrar, barra, columnas,
 } from './utils.js';
 
 const EMOJIS = ['🎯', '🚨', '✈️', '🏖️', '🚗', '🏠', '💻', '📱', '🎓', '🎁', '💍', '🐶'];
@@ -97,11 +97,12 @@ function abrirAportar(id) {
 
 export function render(el) {
   const metas = db.estado.metas;
-  el.innerHTML = `
+  el.innerHTML = columnas(`
     <div class="dos-cifras">
       <div class="tarjeta"><small>🐷 Para repartir</small><strong>${euros(db.estado.sobres.ahorro)}</strong></div>
       <div class="tarjeta"><small>En tus metas</small><strong class="positivo">${euros(suma(metas, 'ahorrado'))}</strong></div>
     </div>
+    <button class="btn primario ancho solo-escritorio" data-accion="nueva-meta">+ Nueva meta</button>`, `
     ${metas.length === 0
       ? '<div class="vacio"><p>🎯</p><p>Crea tu primera meta. Por ejemplo: 🚨 Fondo de emergencia de 1.500 € o ✈️ Viaje de 600 €.</p></div>'
       : `<div class="lista-metas">${metas.map((m) => {
@@ -118,7 +119,7 @@ export function render(el) {
             ${hecha ? '<p class="ayuda">🎉 ¡Conseguida!</p>' : `<button class="btn secundario ancho" data-accion="aportar-meta" data-id="${m.id}">+ Aportar desde 🐷 Ahorro</button>`}
           </div>`;
         }).join('')}</div>`}
-    <button class="btn primario ancho" data-accion="nueva-meta">+ Nueva meta</button>`;
+    <button class="btn primario ancho solo-movil" data-accion="nueva-meta">+ Nueva meta</button>`);
 }
 
 registrar({

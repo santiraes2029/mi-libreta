@@ -3,7 +3,7 @@
 import { db } from './storage.js';
 import {
   SOBRES, euros, esc, suma, registrar, repintar, barra, plural, inicioSemana, sumarDias, diasEntre,
-  claveDia, fechaCorta,
+  claveDia, fechaCorta, columnas,
 } from './utils.js';
 
 /** Días desde el último capricho (o desde que empezaste a usar la app) y la mejor racha. */
@@ -48,7 +48,7 @@ export function render(el) {
   const mayores = [...s.gastos].sort((a, b) => b.importe - a.importe).slice(0, 5);
   const titulo = desplazamiento === 0 ? 'Esta semana' : desplazamiento === -1 ? 'Semana pasada' : `${fechaCorta(lunes)} – ${fechaCorta(domingo)}`;
 
-  el.innerHTML = `
+  el.innerHTML = columnas(`
     <div class="tarjeta racha">
       <span class="fuego">🔥</span>
       <div>
@@ -68,7 +68,7 @@ export function render(el) {
         <small>${anterior.total || s.total ? (dif <= 0 ? `${euros(-dif)} menos que la semana anterior 👏` : `${euros(dif)} más que la semana anterior`) : '&nbsp;'}</small></div>
       <div class="tarjeta"><small>Ahorrado</small><strong class="positivo">${euros(s.apartado + s.noGastado)}</strong>
         <small>${euros(s.apartado)} apartado${s.noGastado ? ` + ${euros(s.noGastado)} no gastado` : ''}</small></div>
-    </div>
+    </div>`, `
 
     <section class="tarjeta">
       <h3>¿En qué se fue?</h3>
@@ -88,7 +88,7 @@ export function render(el) {
     <section class="tarjeta">
       <h3>🙈 Caprichos</h3>
       <p>${s.caprichos.length ? `${plural(s.caprichos.length, 'capricho', 'caprichos')} por ${euros(suma(s.caprichos))}.` : 'Ningún capricho esta semana. ¡Muy bien!'}</p>
-    </section>`;
+    </section>`);
 }
 
 registrar({

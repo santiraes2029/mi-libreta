@@ -4,7 +4,7 @@ import { db, guardar } from './storage.js';
 import { nuevoGasto } from './gastos.js';
 import {
   uid, euros, aCentimos, esc, suma, abrirHoja, cerrarHoja, cabeceraHoja, campoImporte, errorHoja,
-  toast, registrar, barra, plural, fechaCorta, sumarDias,
+  toast, registrar, barra, plural, fechaCorta, sumarDias, columnas,
 } from './utils.js';
 
 export const ESPERA_HORAS = 48;
@@ -101,14 +101,14 @@ export function render(el) {
   const historial = db.estado.deseos.filter((d) => d.estado !== 'esperando').sort((a, b) => (b.fechaDecision ?? '').localeCompare(a.fechaDecision ?? ''));
   const descartados = historial.filter((d) => d.estado === 'descartado').length;
 
-  el.innerHTML = `
+  el.innerHTML = columnas(`
     <div class="tarjeta destacada">
       <small>💪 Dinero que no has gastado</small>
       <strong class="cifra">${euros(dineroNoGastado())}</strong>
       <small>${plural(descartados, 'capricho descartado', 'caprichos descartados')}</small>
     </div>
     <button class="btn primario ancho" data-accion="nuevo-deseo">+ Quiero algo…</button>
-
+    <p class="ayuda solo-escritorio">Cada capricho espera ${ESPERA_HORAS} horas antes de poder comprarlo. Si después ya no lo quieres, lo que te ahorras suma aquí arriba.</p>`, `
     ${esperando.length === 0
       ? '<div class="vacio"><p>⏳</p><p>¿Te apetece comprar algo que no tenías pensado? Apúntalo aquí antes de comprarlo.</p></div>'
       : `<h3 class="dia">En espera</h3>
@@ -133,7 +133,7 @@ export function render(el) {
           <span class="mov-icono" style="--c:${d.estado === 'descartado' ? 'var(--ok)' : 'var(--suave)'}">${d.estado === 'descartado' ? '💪' : '🛍️'}</span>
           <span class="mov-texto"><strong>${esc(d.nombre)}</strong><small>${d.estado === 'descartado' ? 'Descartado' : 'Comprado'} · ${fechaCorta(d.fechaDecision)}</small></span>
           <span class="mov-importe ${d.estado === 'descartado' ? 'positivo' : ''}">${euros(d.precio)}</span>
-        </div>`).join('')}</div>` : ''}`;
+        </div>`).join('')}</div>` : ''}`);
 }
 
 registrar({

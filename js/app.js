@@ -1,8 +1,8 @@
 // Arranque, navegación entre pantallas, pantalla principal y ajustes.
 
 import { db, exportar, leerCopia, reemplazarEstado, borrarTodo, pedirAlmacenamientoPersistente } from './storage.js';
-import { SOBRES, euros, acciones, registrar, cerrarHoja, toast, plural, diasEntre } from './utils.js';
-import { htmlAjustesPorcentajes } from './sobres.js';
+import { SOBRES, euros, esc, acciones, registrar, cerrarHoja, toast, plural, diasEntre, columnas } from './utils.js';
+import { htmlAjustesPorcentajes, abrirIngreso } from './sobres.js';
 import * as gastos from './gastos.js';
 import * as deseos from './deseos.js';
 import * as metas from './metas.js';
@@ -16,37 +16,45 @@ function renderInicio(el) {
   const libre = sobres.libre;
   const r = resumen.racha();
   const listos = deseos.deseosListos();
+  const ultimos = gastos.movimientos().slice(0, 5);
 
-  el.innerHTML = `
-    ${recordatorios.htmlBanner()}
-    <section class="disponible ${libre < 0 ? 'en-rojo' : ''}">
+  // En el móvil todo va en una columna en el orden de "order"; en ordenador, en dos columnas.
+  const lateral = `
+    <section class="disponible ${libre < 0 ? 'en-rojo' : ''}" style="order:2">
       <p>Disponible para gastar</p>
       <strong data-testid="disponible">${euros(libre)}</strong>
       <small>${libre < 0 ? '⚠️ Te has pasado del sobre Libre. Frena hasta el próximo ingreso.' : 'en tu sobre 🎉 Libre'}</small>
     </section>
+    <button class="btn primario enorme" data-accion="nuevo-gasto" style="order:5">+ Gasto</button>
+    ${ingresos.length ? '<button class="btn secundario ancho" data-accion="nuevo-ingreso" style="order:6">+ Ingreso</button>' : ''}
+    <div class="chips" style="order:7">
+      <a class="chip" href="#resumen">🔥 ${r.actual ? `${plural(r.actual, 'día', 'días')} sin caprichos` : r.sinCaprichosNunca ? 'Hoy empieza tu racha' : 'Racha a cero: mañana vuelves a empezar'}</a>
+      ${listos ? `<a class="chip aviso" href="#deseos">⏳ ${plural(listos, 'deseo listo', 'deseos listos')} para decidir</a>` : ''}
+    </div>`;
 
+  const principal = `
+    ${recordatorios.htmlBanner().replace('class="banner"', 'class="banner" style="order:1"')}
     ${ingresos.length === 0 ? `
-      <div class="tarjeta bienvenida">
+      <div class="tarjeta bienvenida" style="order:3">
         <strong>👋 Empieza por aquí</strong>
         <p>Cuando cobres, apunta el ingreso: la app lo reparte en sobres <em>antes</em> de que puedas gastarlo.</p>
         <button class="btn primario ancho" data-accion="nuevo-ingreso">+ Añadir mi primer ingreso</button>
       </div>` : ''}
-
-    <div class="sobres-grid">
+    <div class="sobres-grid" style="order:4">
       ${SOBRES.map((s) => `
         <div class="sobre" style="--c:var(--c-${s.id})">
           <span>${s.emoji} ${s.nombre}</span>
           <strong class="${sobres[s.id] < 0 ? 'negativo' : ''}">${euros(sobres[s.id])}</strong>
+          <small class="solo-escritorio">${esc(s.desc)}</small>
         </div>`).join('')}
     </div>
+    ${ultimos.length ? `
+      <section style="order:8">
+        <div class="titulo-seccion"><h3>Últimos movimientos</h3><a href="#gastos">Ver todos</a></div>
+        <div class="lista">${ultimos.map(gastos.htmlMovimiento).join('')}</div>
+      </section>` : ''}`;
 
-    <button class="btn primario enorme" data-accion="nuevo-gasto">+ Gasto</button>
-    ${ingresos.length ? '<button class="btn secundario ancho" data-accion="nuevo-ingreso">+ Ingreso</button>' : ''}
-
-    <div class="chips">
-      <a class="chip" href="#resumen">🔥 ${r.actual ? `${plural(r.actual, 'día', 'días')} sin caprichos` : r.sinCaprichosNunca ? 'Hoy empieza tu racha' : 'Racha a cero: mañana vuelves a empezar'}</a>
-      ${listos ? `<a class="chip aviso" href="#deseos">⏳ ${plural(listos, 'deseo listo', 'deseos listos')} para decidir</a>` : ''}
-    </div>`;
+  el.innerHTML = columnas(lateral, principal);
 }
 
 // ---------- Ajustes ----------
@@ -54,12 +62,12 @@ function renderInicio(el) {
 function renderAjustes(el) {
   const ultima = db.estado.avisos.ultimaCopia;
   const hace = ultima ? diasEntre(new Date(ultima), new Date()) : null;
-  el.innerHTML = `
+  el.innerHTML = columnas(`
     <section class="tarjeta">
       <h3>Reparto de cada ingreso</h3>
       <p class="ayuda">Los porcentajes que se proponen al añadir un ingreso. Tienen que sumar 100 %.</p>
       ${htmlAjustesPorcentajes()}
-    </section>
+    </section>`, `
 
     <section class="tarjeta">
       <h3>Recordatorios</h3>
@@ -78,7 +86,7 @@ function renderAjustes(el) {
       <h3>Zona peligrosa</h3>
       <button type="button" class="btn peligro texto ancho" data-accion="borrar-todo">Borrar todos los datos</button>
     </section>
-    <p class="ayuda centro">Mi Libreta · los datos nunca salen de tu dispositivo</p>`;
+    <p class="ayuda centro">Mi Libreta · los datos nunca salen de tu dispositivo</p>`);
 }
 
 // ---------- Navegación ----------
@@ -139,6 +147,15 @@ function iniciar() {
     if (!accion || el.disabled) return;
     e.preventDefault();
     accion(el, e);
+  });
+
+  // Atajos de teclado (útiles en el ordenador): G = gasto, I = ingreso.
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || document.getElementById('hoja').open) return;
+    if (e.target.closest('input, select, textarea, [contenteditable]')) return;
+    const tecla = e.key.toLowerCase();
+    if (tecla === 'g') { e.preventDefault(); gastos.abrirGasto(); }
+    if (tecla === 'i') { e.preventDefault(); abrirIngreso(); }
   });
 
   // Cerrar la hoja tocando fuera.

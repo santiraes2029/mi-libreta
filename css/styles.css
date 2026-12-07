@@ -467,6 +467,97 @@ dialog#hoja::backdrop { background: rgb(0 0 0 / 0.4); }
 body:has(.fab) #toast { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 5.5rem); } /* que no tape el botón + */
 #toast button { border: 0; background: transparent; color: #5eead4; font-weight: 700; padding: 0.3rem 0.4rem; }
 
+/* ---------- Columnas y visibilidad ---------- */
+
+.lateral, .principal { display: contents; } /* en el móvil, una sola columna */
+.titulo-seccion { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.6rem; }
+.titulo-seccion h3 { margin: 0; }
+.titulo-seccion a { color: var(--primario); font-weight: 600; font-size: 0.9rem; text-decoration: none; }
+kbd { font: 600 0.75rem/1 ui-monospace, monospace; padding: 0.2rem 0.4rem; border-radius: 6px; background: rgb(255 255 255 / 0.22); }
+
+@media (max-width: 899px) {
+  .solo-escritorio { display: none !important; }
+}
+
+/* ---------- Ordenador ---------- */
+
+@media (min-width: 900px) {
+  :root { --lateral-nav: 236px; --ancho-escritorio: 1080px; }
+  .solo-movil { display: none !important; }
+  body { padding-left: var(--lateral-nav); }
+
+  /* Menú lateral */
+  .tabs {
+    inset: 0 auto 0 0;
+    width: var(--lateral-nav);
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.2rem;
+    padding: 1.4rem 0.9rem;
+    border-top: 0;
+    border-right: 1px solid var(--borde);
+  }
+  .tabs a {
+    flex: none;
+    max-width: none;
+    height: 46px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.8rem;
+    padding: 0 0.85rem;
+    border-radius: 12px;
+    font-size: 0.98rem;
+  }
+  .tabs a span { font-size: 1.15rem; width: 1.5rem; text-align: center; }
+  .tabs a:hover { background: color-mix(in srgb, var(--texto) 6%, transparent); color: var(--texto); }
+  .tabs a[aria-current='page'] { background: color-mix(in srgb, var(--primario) 13%, transparent); }
+  .tabs .marca { height: auto; padding: 0 0.5rem 1.2rem; gap: 0.6rem; font-size: 1.2rem; font-weight: 800; color: var(--texto); background: none !important; }
+  .tabs .marca img { border-radius: 9px; }
+  .tabs .nav-gasto { margin-bottom: 0.9rem; min-height: 46px; justify-content: space-between; padding: 0 0.6rem 0 1rem; }
+  .tabs .nav-ajustes { margin-top: auto; }
+
+  /* Cabecera y contenido */
+  .barra-sup { max-width: var(--ancho-escritorio); padding: 1.6rem 2rem 1rem; }
+  .barra-sup h1 { font-size: 1.75rem; }
+  .barra-sup .icono { display: none; }
+  main {
+    max-width: var(--ancho-escritorio);
+    padding: 0.25rem 2rem 3rem;
+    display: grid;
+    grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.75rem;
+  }
+  .lateral, .principal { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+  .lateral { position: sticky; top: 4.75rem; }
+
+  /* Inicio */
+  .disponible { padding: 2rem 1rem; }
+  .disponible strong { font-size: 3.4rem; }
+  .sobre { padding: 1.1rem 1.2rem; }
+  .sobre strong { font-size: 1.5rem; }
+  .sobre small { display: block; font-size: 0.8rem; margin-top: 0.15rem; }
+
+  /* Listas en cuadrícula donde hay sitio */
+  .lista-metas { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  .principal > .lista:has(.deseo) { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1px; background: var(--borde); }
+  .principal > .lista:has(.deseo) > * { border-top: 0; background: var(--superficie); }
+  .principal > .lista:has(.deseo) > .listo { background: color-mix(in srgb, var(--ok) 7%, var(--superficie)); }
+
+  .fab { display: none; }
+  #toast, body:has(.fab) #toast { left: calc(50% + var(--lateral-nav) / 2); bottom: 1.5rem; }
+}
+
+/* Ratón: respuesta al pasar por encima */
+@media (hover: hover) {
+  .btn:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn.secundario:hover:not(:disabled), .btn.peligro:hover { filter: brightness(0.96); }
+  button.mov:hover, .meta-cab:hover { background: color-mix(in srgb, var(--texto) 4%, transparent); }
+  .btn-sobre:hover { border-color: var(--c); }
+  .chip:hover { filter: brightness(0.97); }
+  .icono:hover:not(:disabled), .cerrar:hover { background: color-mix(in srgb, var(--texto) 8%, transparent); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
