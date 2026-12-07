@@ -4,7 +4,7 @@ import { claveDia } from './utils.js';
 
 const CLAVE = 'mi-libreta';
 export const VERSION = 1;
-const LISTAS = ['ingresos', 'gastos', 'fijos', 'deseos', 'metas'];
+const LISTAS = ['ingresos', 'gastos', 'fijos', 'deseos', 'metas', 'regalos'];
 
 export function estadoInicial() {
   return {
@@ -14,6 +14,7 @@ export function estadoInicial() {
       porcentajes: { fijos: 50, ahorro: 20, emergencias: 10, libre: 20 },
       moneda: 'EUR',
       recordatorios: { activos: true, diario: '21:00', semanal: 0 /* 0 = domingo */ },
+      regalos: { presupuesto: 0, gastadoAntes: 0 }, // gastadoAntes: lo gastado antes de apuntar, sin detalle
     },
     sobres: { fijos: 0, ahorro: 0, emergencias: 0, libre: 0 },
     ingresos: [], // { id, fecha, importe, nota, reparto: { fijos, ahorro, emergencias, libre } }
@@ -21,6 +22,7 @@ export function estadoInicial() {
     fijos: [], //    { id, nombre, importe, diaDelMes, ultimoCobro: "AAAA-MM" }
     deseos: [], //   { id, nombre, precio, fechaAlta, estado, fechaDecision }
     metas: [], //    { id, nombre, emoji, objetivo, ahorrado }
+    regalos: [], //  { id, persona, idea, ocasion, fecha, presupuesto, estado: 'pendiente' | 'comprado', importe, gastoId, fechaCompra }
     avisos: { ultimoDiario: null, ultimoSemanal: null, ultimaCopia: null },
   };
 }
@@ -40,6 +42,7 @@ function normalizar(datos) {
       ...a,
       porcentajes: { ...base.ajustes.porcentajes, ...a.porcentajes },
       recordatorios: { ...base.ajustes.recordatorios, ...a.recordatorios },
+      regalos: { ...base.ajustes.regalos, ...a.regalos },
     },
     sobres: { ...base.sobres, ...datos.sobres },
     avisos: { ...base.avisos, ...datos.avisos },

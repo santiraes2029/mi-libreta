@@ -6,6 +6,7 @@ import { htmlAjustesPorcentajes, abrirIngreso } from './sobres.js';
 import * as gastos from './gastos.js';
 import * as deseos from './deseos.js';
 import * as metas from './metas.js';
+import * as regalos from './regalos.js';
 import * as resumen from './resumen.js';
 import * as recordatorios from './recordatorios.js';
 
@@ -16,6 +17,7 @@ function renderInicio(el) {
   const libre = sobres.libre;
   const r = resumen.racha();
   const listos = deseos.deseosListos();
+  const regalosPendientes = regalos.pendientes().length;
   const ultimos = gastos.movimientos().slice(0, 5);
 
   // En el móvil todo va en una columna en el orden de "order"; en ordenador, en dos columnas.
@@ -30,6 +32,7 @@ function renderInicio(el) {
     <div class="chips" style="order:7">
       <a class="chip" href="#resumen">🔥 ${r.actual ? `${plural(r.actual, 'día', 'días')} sin caprichos` : r.sinCaprichosNunca ? 'Hoy empieza tu racha' : 'Racha a cero: mañana vuelves a empezar'}</a>
       ${listos ? `<a class="chip aviso" href="#deseos">⏳ ${plural(listos, 'deseo listo', 'deseos listos')} para decidir</a>` : ''}
+      ${regalosPendientes ? `<a class="chip" href="#regalos">🎁 ${plural(regalosPendientes, 'regalo', 'regalos')} por comprar</a>` : ''}
     </div>`;
 
   const principal = `
@@ -95,6 +98,7 @@ const VISTAS = {
   inicio: { titulo: 'Mi Libreta', render: renderInicio },
   gastos: { titulo: 'Gastos', render: gastos.render },
   deseos: { titulo: 'Lista de deseos', render: deseos.render },
+  regalos: { titulo: 'Regalos', render: regalos.render },
   metas: { titulo: 'Metas de ahorro', render: metas.render },
   resumen: { titulo: 'Resumen', render: resumen.render },
   ajustes: { titulo: 'Ajustes', render: renderAjustes },

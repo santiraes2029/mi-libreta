@@ -14,6 +14,7 @@
   --c-ahorro: #db2777;
   --c-emergencias: #d97706;
   --c-libre: #16a34a;
+  --c-regalos: #9333ea;
   --radio: 18px;
   --sombra: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 14px rgb(0 0 0 / 0.05);
   --ancho: 560px;
@@ -36,6 +37,7 @@
     --c-ahorro: #f472b6;
     --c-emergencias: #fbbf24;
     --c-libre: #4ade80;
+    --c-regalos: #c084fc;
     --sombra: none;
   }
 }
@@ -93,14 +95,15 @@ main {
 }
 .tabs a {
   flex: 1;
-  max-width: calc(var(--ancho) / 5);
+  max-width: calc(var(--ancho) / 6);
   height: var(--nav);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 0.72rem;
+  min-width: 0;
+  font-size: 0.7rem;
   color: var(--suave);
   text-decoration: none;
 }
@@ -286,6 +289,34 @@ button.mov:active { background: color-mix(in srgb, var(--texto) 5%, transparent)
 .pausa { text-align: center; padding: 0.5rem 0 0; }
 .pausa p { margin: 0.6rem 0; }
 .emoji-grande { font-size: 3.5rem; margin: 0 !important; }
+
+/* ---------- Regalos ---------- */
+
+.regalos-resumen { display: flex; flex-direction: column; gap: 0.45rem; background: color-mix(in srgb, var(--c-regalos) 9%, var(--superficie)); }
+.regalos-resumen > small, .regalos-resumen > strong { display: block; }
+.cifra-regalos { font-size: 1.6rem; color: var(--c-regalos); }
+.aviso-regalos { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--peligro); }
+.fila-regalo { display: flex; align-items: center; padding-right: 0.75rem; }
+.fila-regalo .mov { flex: 1; min-width: 0; padding-right: 0.5rem; }
+.fila-regalo .mov-texto small { white-space: normal; }
+.suave { color: var(--suave); font-weight: 600; }
+.btn-mini {
+  flex: none;
+  min-height: 38px;
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ok) 14%, var(--superficie));
+  color: var(--ok);
+  font-weight: 700;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.opciones { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.opciones input { position: absolute; opacity: 0; pointer-events: none; }
+.opciones span { display: inline-block; padding: 0.5rem 0.8rem; border-radius: 99px; background: color-mix(in srgb, var(--texto) 6%, transparent); cursor: pointer; font-size: 0.92rem; }
+.opciones input:checked + span { background: color-mix(in srgb, var(--c-regalos) 18%, var(--superficie)); outline: 2px solid var(--c-regalos); font-weight: 600; }
+.opciones input:focus-visible + span { outline: 3px solid var(--primario); }
 
 /* ---------- Metas ---------- */
 
