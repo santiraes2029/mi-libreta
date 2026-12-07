@@ -1,6 +1,6 @@
 // Modo sin conexión: guarda la app en caché y la sirve desde ahí.
 // Al cambiar cualquier archivo, sube VERSION para que los móviles descarguen la nueva versión.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `mi-libreta-${VERSION}`;
 const ARCHIVOS = [
   './',
@@ -23,7 +23,12 @@ const ARCHIVOS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  // cache: 'reload' evita copiar a la caché archivos viejos guardados por el navegador.
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(ARCHIVOS.map((url) => new Request(url, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -34,25 +39,20 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Primero la caché (rápido y sin conexión) y, de fondo, se actualiza desde la red.
+// Con conexión: siempre la versión más nueva (y se guarda). Sin conexión: la copia guardada.
 self.addEventListener('fetch', (e) => {
   const { request } = e;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
-      const guardada = await cache.match(request, { ignoreSearch: true })
-        ?? (request.mode === 'navigate' ? await cache.match('index.html') : undefined);
-      const red = fetch(request)
-        .then((res) => {
-          if (res.ok) cache.put(request, res.clone());
-          return res;
-        })
-        .catch(() => guardada);
-      if (guardada) {
-        e.waitUntil(red.catch(() => {}));
-        return guardada;
+      try {
+        const res = await fetch(request, { cache: 'no-cache' });
+        if (res.ok) cache.put(request, res.clone());
+        return res;
+      } catch {
+        return (await cache.match(request, { ignoreSearch: true }))
+          ?? (request.mode === 'navigate' ? cache.match('index.html') : Response.error());
       }
-      return red;
     }),
   );
 });
