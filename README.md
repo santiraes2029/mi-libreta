@@ -53,6 +53,12 @@ Al añadir un ingreso, la app pide repartirlo en 4 sobres (los porcentajes se pu
 - Crear metas con nombre, importe objetivo y emoji (ej. 🚨 Fondo de emergencia 1.500 €, ✈️ Viaje 600 €).
 - Barra de progreso y botón para aportar dinero desde el sobre Ahorro.
 
+### 6 bis. Regalos 🎁
+- Lista de regalos por persona y ocasión (🎄 Navidad, 👑 Reyes, 🎂 cumpleaños…) con idea, fecha y presupuesto.
+- Presupuesto total de regalos y **"ya gastado antes"**: lo gastado antes de empezar a apuntar se pone de una vez, sin detallar cada compra.
+- Al marcar un regalo como comprado se elige de qué sobre sale, o "ya lo había pagado" (no toca los sobres).
+- Avisa de cuánto queda y de si, con lo que falta por comprar, te vas a pasar.
+
 ### 7. Resumen semanal
 - Cuánto gasté y en qué.
 - Cuánto ahorré.
@@ -97,6 +103,7 @@ mi-libreta/
 │   ├── gastos.js       # registro de gastos y fijos
 │   ├── deseos.js       # lista de deseos con espera de 48 h
 │   ├── metas.js        # metas de ahorro
+│   ├── regalos.js      # regalos con presupuesto
 │   ├── resumen.js      # resumen semanal y rachas
 │   └── recordatorios.js
 └── icons/            # icon.svg + PNG 192/512, maskable y apple-touch-icon
@@ -115,7 +122,8 @@ Todo se guarda en `localStorage` (clave `mi-libreta`). **Los importes van en cé
   ajustes: {
     porcentajes: { fijos: 50, ahorro: 20, emergencias: 10, libre: 20 },
     moneda: "EUR",
-    recordatorios: { activos: true, diario: "21:00", semanal: 0 /* domingo */ }
+    recordatorios: { activos: true, diario: "21:00", semanal: 0 /* domingo */ },
+    regalos: { presupuesto, gastadoAntes }
   },
   sobres:   { fijos: 0, ahorro: 0, emergencias: 0, libre: 0 },
   ingresos: [{ id, fecha, importe, nota, reparto: { fijos, ahorro, emergencias, libre } }],
@@ -123,6 +131,7 @@ Todo se guarda en `localStorage` (clave `mi-libreta`). **Los importes van en cé
   fijos:    [{ id, nombre, importe, diaDelMes, ultimoCobro: "AAAA-MM" }],
   deseos:   [{ id, nombre, precio, fechaAlta, estado: "esperando" | "comprado" | "descartado", fechaDecision }],
   metas:    [{ id, nombre, emoji, objetivo, ahorrado }],
+  regalos:  [{ id, persona, idea, ocasion, fecha, presupuesto, estado: "pendiente" | "comprado", importe, gastoId, fechaCompra }],
   avisos:   { ultimoDiario, ultimoSemanal, ultimaCopia }
 }
 ```
