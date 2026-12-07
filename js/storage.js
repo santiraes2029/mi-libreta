@@ -1,0 +1,132 @@
+// Guardar y cargar los datos en localStorage, y copia de seguridad en .json.
+
+import { claveDia } from './utils.js';
+
+const CLAVE = 'mi-libreta';
+export const VERSION = 1;
+const LISTAS = ['ingresos', 'gastos', 'fijos', 'deseos', 'metas'];
+
+export function estadoInicial() {
+  return {
+    version: VERSION,
+    inicio: new Date().toISOString(), // primer uso: punto de partida de la racha
+    ajustes: {
+      porcentajes: { fijos: 50, ahorro: 20, emergencias: 10, libre: 20 },
+      moneda: 'EUR',
+      recordatorios: { activos: true, diario: '21:00', semanal: 0 /* 0 = domingo */ },
+    },
+    sobres: { fijos: 0, ahorro: 0, emergencias: 0, libre: 0 },
+    ingresos: [], // { id, fecha, importe, nota, reparto: { fijos, ahorro, emergencias, libre } }
+    gastos: [], //   { id, fecha, importe, sobre, nota, impulsivo, fijoId }
+    fijos: [], //    { id, nombre, importe, diaDelMes, ultimoCobro: "AAAA-MM" }
+    deseos: [], //   { id, nombre, precio, fechaAlta, estado, fechaDecision }
+    metas: [], //    { id, nombre, emoji, objetivo, ahorrado }
+    avisos: { ultimoDiario: null, ultimoSemanal: null, ultimaCopia: null },
+  };
+}
+
+/** Completa con valores por defecto lo que falte y migra versiones antiguas. */
+function normalizar(datos) {
+  if (!datos || typeof datos !== 'object' || typeof datos.sobres !== 'object') {
+    throw new Error('El archivo no parece una copia de Mi Libreta.');
+  }
+  const base = estadoInicial();
+  const a = datos.ajustes ?? {};
+  const e = {
+    ...base,
+    ...datos,
+    ajustes: {
+      ...base.ajustes,
+      ...a,
+      porcentajes: { ...base.ajustes.porcentajes, ...a.porcentajes },
+      recordatorios: { ...base.ajustes.recordatorios, ...a.recordatorios },
+    },
+    sobres: { ...base.sobres, ...datos.sobres },
+    avisos: { ...base.avisos, ...datos.avisos },
+  };
+  for (const k of LISTAS) if (!Array.isArray(e[k])) e[k] = [];
+  e.version = VERSION;
+  return e;
+}
+
+function cargar() {
+  const crudo = localStorage.getItem(CLAVE);
+  if (!crudo) return estadoInicial();
+  try {
+    return normalizar(JSON.parse(crudo));
+  } catch (err) {
+    // No machacamos datos dañados: se apartan por si se pueden recuperar.
+    console.error('Datos dañados, se guardan aparte', err);
+    localStorage.setItem(`${CLAVE}-danado-${Date.now()}`, crudo);
+    return estadoInicial();
+  }
+}
+
+export const db = { estado: cargar() };
+
+/** Guarda y avisa a la interfaz de que hay que repintar. */
+export function guardar() {
+  try {
+    localStorage.setItem(CLAVE, JSON.stringify(db.estado));
+  } catch (err) {
+    alert('No se han podido guardar los datos (¿almacenamiento lleno?). Exporta una copia de seguridad.');
+    console.error(err);
+  }
+  document.dispatchEvent(new CustomEvent('datos-cambiados'));
+}
+
+/** Pide al navegador que no borre los datos aunque falte espacio. */
+export function pedirAlmacenamientoPersistente() {
+  navigator.storage?.persist?.().catch(() => {});
+}
+
+// ---------- Copia de seguridad ----------
+
+export async function exportar() {
+  const nombre = `mi-libreta-${claveDia()}.json`;
+  const archivo = new File([JSON.stringify(db.estado, null, 2)], nombre, { type: 'application/json' });
+  const tactil = matchMedia('(pointer: coarse)').matches;
+  let hecho = false;
+  // En el móvil, el menú de compartir permite guardarlo en Archivos/Drive o enviarlo.
+  if (tactil && navigator.canShare?.({ files: [archivo] })) {
+    try {
+      await navigator.share({ files: [archivo], title: 'Copia de Mi Libreta' });
+      hecho = true;
+    } catch (err) {
+      if (err.name === 'AbortError') return false;
+    }
+  }
+  if (!hecho) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(archivo);
+    a.download = nombre;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  db.estado.avisos.ultimaCopia = new Date().toISOString();
+  guardar();
+  return true;
+}
+
+/** Lee un .json y lo valida. Devuelve el estado listo para usar (no lo aplica). */
+export async function leerCopia(archivo) {
+  let datos;
+  try {
+    datos = JSON.parse(await archivo.text());
+  } catch {
+    throw new Error('El archivo no es un .json válido.');
+  }
+  return normalizar(datos);
+}
+
+export function reemplazarEstado(nuevo) {
+  db.estado = nuevo;
+  guardar();
+}
+
+export function borrarTodo() {
+  db.estado = estadoInicial();
+  guardar();
+}
