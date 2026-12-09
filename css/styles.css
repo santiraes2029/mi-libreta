@@ -43,6 +43,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -326,6 +327,8 @@ button.mov:active { background: color-mix(in srgb, var(--texto) 5%, transparent)
 .emoji-meta { font-size: 2rem; }
 .pct-meta { font-weight: 800; font-size: 1.1rem; color: var(--c-ahorro); }
 .meta.hecha .pct-meta { color: var(--ok); }
+.meta.inversion { border-left: 5px solid var(--c-libre); }
+.meta p.ayuda:empty { display: none; }
 .meta .btn { min-height: 42px; }
 
 .emojis { display: flex; flex-wrap: wrap; gap: 0.4rem; }

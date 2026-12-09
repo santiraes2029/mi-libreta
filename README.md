@@ -52,6 +52,9 @@ Al añadir un ingreso, la app pide repartirlo en 4 sobres (los porcentajes se pu
 ### 6. Metas de ahorro
 - Crear metas con nombre, importe objetivo y emoji (ej. 🚨 Fondo de emergencia 1.500 €, ✈️ Viaje 600 €).
 - Barra de progreso y botón para aportar dinero desde el sobre Ahorro.
+- **Reparto automático:** cada meta puede recibir un % del Ahorro de cada ingreso (entre todas, máximo 100 %; lo no asignado se queda en el sobre Ahorro). Una meta nunca recibe más de lo que le falta.
+- **Fecha estimada:** según lo ahorrado en los últimos 30 días, "la tendrás en diciembre de 2028".
+- **Inversión:** meta sin objetivo final que acumula lo que vas aportando para pasarlo al bróker.
 
 ### 6 bis. Regalos 🎁
 - Lista de regalos por persona y ocasión (🎄 Navidad, 👑 Reyes, 🎂 cumpleaños…) con idea, fecha y presupuesto.
@@ -126,11 +129,11 @@ Todo se guarda en `localStorage` (clave `mi-libreta`). **Los importes van en cé
     regalos: { presupuesto, gastadoAntes }
   },
   sobres:   { fijos: 0, ahorro: 0, emergencias: 0, libre: 0 },
-  ingresos: [{ id, fecha, importe, nota, reparto: { fijos, ahorro, emergencias, libre } }],
+  ingresos: [{ id, fecha, importe, nota, reparto: { fijos, ahorro, emergencias, libre }, aMetas: { metaId: céntimos } }],
   gastos:   [{ id, fecha, importe, sobre, nota, impulsivo, fijoId }],
   fijos:    [{ id, nombre, importe, diaDelMes, ultimoCobro: "AAAA-MM" }],
   deseos:   [{ id, nombre, precio, fechaAlta, estado: "esperando" | "comprado" | "descartado", fechaDecision }],
-  metas:    [{ id, nombre, emoji, objetivo, ahorrado }],
+  metas:    [{ id, nombre, emoji, objetivo /* null si es inversión */, ahorrado, porcentaje, tipo: "meta" | "inversion" }],
   regalos:  [{ id, persona, idea, ocasion, fecha, presupuesto, estado: "pendiente" | "comprado", importe, gastoId, fechaCompra }],
   avisos:   { ultimoDiario, ultimoSemanal, ultimaCopia }
 }

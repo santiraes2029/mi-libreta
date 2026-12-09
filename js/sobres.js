@@ -1,6 +1,7 @@
 // Ingresos y reparto en sobres.
 
 import { db, guardar } from './storage.js';
+import { calcularParaMetas, moverAMetas, textoPartes } from './metas.js';
 import {
   SOBRES, uid, euros, aCentimos, esc, abrirHoja, cerrarHoja, cabeceraHoja,
   campoImporte, errorHoja, toast, registrar, nombreDia,
@@ -21,9 +22,12 @@ export function calcularReparto(importe, porcentajes) {
 }
 
 export function nuevoIngreso({ importe, nota = '', reparto, fecha = new Date().toISOString() }) {
-  const ingreso = { id: uid(), fecha, importe, nota, reparto };
+  // Una parte del Ahorro pasa sola a las metas que tienen %; se guarda para poder deshacerlo.
+  const aMetas = calcularParaMetas(reparto.ahorro || 0);
+  const ingreso = { id: uid(), fecha, importe, nota, reparto, aMetas };
   db.estado.ingresos.push(ingreso);
   for (const s of SOBRES) db.estado.sobres[s.id] += reparto[s.id] || 0;
+  moverAMetas(aMetas);
   return ingreso;
 }
 
@@ -31,7 +35,8 @@ export function nuevoIngreso({ importe, nota = '', reparto, fecha = new Date().t
 export function borrarIngreso(id) {
   const i = db.estado.ingresos.findIndex((x) => x.id === id);
   if (i < 0) return;
-  const { reparto } = db.estado.ingresos[i];
+  const { reparto, aMetas } = db.estado.ingresos[i];
+  moverAMetas(aMetas, -1);
   for (const s of SOBRES) db.estado.sobres[s.id] -= reparto[s.id] || 0;
   db.estado.ingresos.splice(i, 1);
 }
@@ -54,6 +59,7 @@ export function abrirIngreso() {
         </label>`).join('')}
     </div>
     <p class="suma-pct" data-suma></p>
+    <p class="ayuda" data-metas></p>
     <label class="check"><input type="checkbox" id="i-recordar"> Usar estos % la próxima vez</label>
     <p class="error" data-error></p>
     <button type="button" class="btn primario ancho" id="i-ok">Repartir en sobres</button>
@@ -70,6 +76,8 @@ export function abrirIngreso() {
     const aviso = dlg.querySelector('[data-suma]');
     aviso.textContent = total === 100 ? 'Total: 100 % ✓' : `Total: ${total} % — tiene que sumar 100 %`;
     aviso.classList.toggle('mal', total !== 100);
+    const partes = textoPartes(calcularParaMetas(r.ahorro));
+    dlg.querySelector('[data-metas]').textContent = partes ? `Del Ahorro van solos: ${partes}.` : '';
   };
   dlg.querySelectorAll('input').forEach((x) => x.addEventListener('input', actualizar));
   actualizar();
@@ -81,10 +89,11 @@ export function abrirIngreso() {
     const p = leerPct();
     if (sumaPorcentajes(p) !== 100) return errorHoja('Los porcentajes tienen que sumar 100 %.');
     if (dlg.querySelector('#i-recordar').checked) db.estado.ajustes.porcentajes = p;
-    nuevoIngreso({ importe: c, nota: dlg.querySelector('#i-nota').value.trim(), reparto: calcularReparto(c, p) });
+    const ing = nuevoIngreso({ importe: c, nota: dlg.querySelector('#i-nota').value.trim(), reparto: calcularReparto(c, p) });
     guardar();
     cerrarHoja();
-    toast(`+${euros(c)} repartidos. Ya tienes ${euros(db.estado.sobres.libre)} para gastar.`);
+    const partes = textoPartes(ing.aMetas);
+    toast(`+${euros(c)} repartidos. ${partes ? `${partes}. ` : ''}Para gastar: ${euros(db.estado.sobres.libre)}.`);
   };
   dlg.querySelector('#i-ok').addEventListener('click', confirmar);
   importe.addEventListener('keydown', (e) => e.key === 'Enter' && confirmar());
@@ -102,6 +111,7 @@ export function abrirDetalleIngreso(id) {
     <ul class="lista-simple">
       ${SOBRES.map((s) => `<li><span>${s.emoji} ${s.nombre}</span><strong>${euros(ing.reparto[s.id])}</strong></li>`).join('')}
     </ul>
+    ${textoPartes(ing.aMetas ?? {}) ? `<p class="ayuda">Del Ahorro fueron a tus metas: ${textoPartes(ing.aMetas)}.</p>` : ''}
     <button type="button" class="btn peligro texto ancho" id="i-borrar">Borrar ingreso (deshace el reparto)</button>
   `);
   dlg.querySelector('#i-borrar').addEventListener('click', () => {

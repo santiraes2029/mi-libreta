@@ -17,11 +17,11 @@ export function estadoInicial() {
       regalos: { presupuesto: 0, gastadoAntes: 0 }, // gastadoAntes: lo gastado antes de apuntar, sin detalle
     },
     sobres: { fijos: 0, ahorro: 0, emergencias: 0, libre: 0 },
-    ingresos: [], // { id, fecha, importe, nota, reparto: { fijos, ahorro, emergencias, libre } }
+    ingresos: [], // { id, fecha, importe, nota, reparto: { fijos, ahorro, emergencias, libre }, aMetas: { metaId: céntimos } }
     gastos: [], //   { id, fecha, importe, sobre, nota, impulsivo, fijoId }
     fijos: [], //    { id, nombre, importe, diaDelMes, ultimoCobro: "AAAA-MM" }
     deseos: [], //   { id, nombre, precio, fechaAlta, estado, fechaDecision }
-    metas: [], //    { id, nombre, emoji, objetivo, ahorrado }
+    metas: [], //    { id, nombre, emoji, objetivo, ahorrado, porcentaje (del Ahorro), tipo: 'meta' | 'inversion' }
     regalos: [], //  { id, persona, idea, ocasion, fecha, presupuesto, estado: 'pendiente' | 'comprado', importe, gastoId, fechaCompra }
     avisos: { ultimoDiario: null, ultimoSemanal: null, ultimaCopia: null },
   };
@@ -48,6 +48,7 @@ function normalizar(datos) {
     avisos: { ...base.avisos, ...datos.avisos },
   };
   for (const k of LISTAS) if (!Array.isArray(e[k])) e[k] = [];
+  e.metas = e.metas.map((m) => ({ porcentaje: 0, tipo: 'meta', ...m }));
   e.version = VERSION;
   return e;
 }
