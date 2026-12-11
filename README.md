@@ -24,6 +24,8 @@ Regla principal: **simple, rápida y sin fricción.** Si apuntar un gasto lleva 
 - Muestra en grande: **"Disponible para gastar: XX €"**.
 - Debajo, el saldo de cada sobre y un botón grande **"+ Gasto"**.
 
+- **🛟 Colchón:** cuántos meses aguantarías sin ingresos con lo que hay en los sobres Fijos + Emergencias, según lo mínimo que necesitas al mes (o la suma de tus gastos fijos).
+
 ### 2. Ingresos y reparto en sobres
 Al añadir un ingreso, la app pide repartirlo en 4 sobres (los porcentajes se pueden cambiar):
 
@@ -126,7 +128,8 @@ Todo se guarda en `localStorage` (clave `mi-libreta`). **Los importes van en cé
     porcentajes: { fijos: 50, ahorro: 20, emergencias: 10, libre: 20 },
     moneda: "EUR",
     recordatorios: { activos: true, diario: "21:00", semanal: 0 /* domingo */ },
-    regalos: { presupuesto, gastadoAntes }
+    regalos: { presupuesto, gastadoAntes },
+    colchon: { minimo }               // lo mínimo al mes; null = suma de los gastos fijos
   },
   sobres:   { fijos: 0, ahorro: 0, emergencias: 0, libre: 0 },
   ingresos: [{ id, fecha, importe, nota, reparto: { fijos, ahorro, emergencias, libre }, aMetas: { metaId: céntimos } }],

@@ -9,6 +9,7 @@ import * as metas from './metas.js';
 import * as regalos from './regalos.js';
 import * as resumen from './resumen.js';
 import * as recordatorios from './recordatorios.js';
+import { htmlColchon } from './colchon.js';
 
 // ---------- Pantalla principal ----------
 
@@ -51,8 +52,9 @@ function renderInicio(el) {
           <small class="solo-escritorio">${esc(s.desc)}</small>
         </div>`).join('')}
     </div>
+    ${ingresos.length || db.estado.fijos.length ? htmlColchon('order:8') : ''}
     ${ultimos.length ? `
-      <section style="order:8">
+      <section style="order:9">
         <div class="titulo-seccion"><h3>Últimos movimientos</h3><a href="#gastos">Ver todos</a></div>
         <div class="lista">${ultimos.map(gastos.htmlMovimiento).join('')}</div>
       </section>` : ''}`;

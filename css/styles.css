@@ -233,6 +233,26 @@ main {
 .banner-botones { display: flex; gap: 0.5rem; }
 .banner-botones .btn { flex: 1; min-height: 42px; }
 
+/* ---------- Colchón ---------- */
+
+.colchon {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  border: 0;
+  border-left: 5px solid var(--c, var(--suave));
+  text-align: left;
+  --c: var(--suave);
+}
+.colchon strong { display: block; font-size: 1.05rem; }
+.colchon strong small { font-weight: 400; }
+.colchon > span > small { display: block; font-size: 0.82rem; }
+.colchon-icono { font-size: 1.9rem; flex: none; }
+.colchon.alto { --c: var(--ok); background: color-mix(in srgb, var(--ok) 9%, var(--superficie)); }
+.colchon.medio { --c: var(--c-emergencias); background: color-mix(in srgb, var(--c-emergencias) 11%, var(--superficie)); }
+.colchon.bajo { --c: var(--peligro); background: color-mix(in srgb, var(--peligro) 9%, var(--superficie)); }
+
 /* ---------- Listas ---------- */
 
 .segmento { display: flex; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--texto) 7%, transparent); }

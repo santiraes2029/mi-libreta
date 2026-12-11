@@ -15,6 +15,7 @@ export function estadoInicial() {
       moneda: 'EUR',
       recordatorios: { activos: true, diario: '21:00', semanal: 0 /* 0 = domingo */ },
       regalos: { presupuesto: 0, gastadoAntes: 0 }, // gastadoAntes: lo gastado antes de apuntar, sin detalle
+      colchon: { minimo: null }, // lo mínimo que necesitas al mes; null = suma de los gastos fijos
     },
     sobres: { fijos: 0, ahorro: 0, emergencias: 0, libre: 0 },
     ingresos: [], // { id, fecha, importe, nota, reparto: { fijos, ahorro, emergencias, libre }, aMetas: { metaId: céntimos } }
@@ -43,6 +44,7 @@ function normalizar(datos) {
       porcentajes: { ...base.ajustes.porcentajes, ...a.porcentajes },
       recordatorios: { ...base.ajustes.recordatorios, ...a.recordatorios },
       regalos: { ...base.ajustes.regalos, ...a.regalos },
+      colchon: { ...base.ajustes.colchon, ...a.colchon },
     },
     sobres: { ...base.sobres, ...datos.sobres },
     avisos: { ...base.avisos, ...datos.avisos },
