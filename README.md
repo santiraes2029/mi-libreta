@@ -21,7 +21,7 @@ Regla principal: **simple, rápida y sin fricción.** Si apuntar un gasto lleva 
 ## ✅ Funciones (versión 1)
 
 ### 1. Pantalla principal
-- Muestra en grande: **"Disponible para gastar: XX €"**.
+- Muestra en grande el saldo de la **cuenta principal (Santander)**, con su desglose, y debajo **"Para gastar (Revolut)"**. En Ajustes se puede cambiar por "Disponible para gastar" u otro banco.
 - Debajo, el saldo de cada sobre y un botón grande **"+ Gasto"**.
 
 - **🛟 Colchón:** cuántos meses aguantarías sin ingresos con lo que hay en los sobres Fijos + Emergencias, según lo mínimo que necesitas al mes (o la suma de tus gastos fijos).
@@ -132,7 +132,8 @@ Todo se guarda en `localStorage` (clave `mi-libreta`). **Los importes van en cé
     recordatorios: { activos: true, diario: "21:00", semanal: 0 /* domingo */ },
     regalos: { presupuesto, gastadoAntes },
     colchon: { minimo },              // lo mínimo al mes; null = suma de los gastos fijos
-    bancos: { fijos: "Santander", emergencias: "Santander", libre: "Revolut", ahorro: "Revolut" }
+    bancos: { fijos: "Santander", emergencias: "Santander", libre: "Revolut", ahorro: "Revolut" },
+    cifraPrincipal: "Santander"       // cifra grande de Inicio: un banco o "libre"
   },
   sobres:   { fijos: 0, ahorro: 0, emergencias: 0, libre: 0 },
   ingresos: [{ id, fecha, importe, nota, reparto: { fijos, ahorro, emergencias, libre }, aMetas: { metaId: céntimos } }],

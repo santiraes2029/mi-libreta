@@ -1,6 +1,6 @@
 // Arranque, navegación entre pantallas, pantalla principal y ajustes.
 
-import { db, exportar, leerCopia, reemplazarEstado, borrarTodo, pedirAlmacenamientoPersistente } from './storage.js';
+import { db, guardar, exportar, leerCopia, reemplazarEstado, borrarTodo, pedirAlmacenamientoPersistente } from './storage.js';
 import { SOBRES, euros, esc, acciones, registrar, cerrarHoja, toast, plural, diasEntre, columnas } from './utils.js';
 import { htmlAjustesPorcentajes, abrirIngreso } from './sobres.js';
 import * as gastos from './gastos.js';
@@ -10,9 +10,37 @@ import * as regalos from './regalos.js';
 import * as resumen from './resumen.js';
 import * as recordatorios from './recordatorios.js';
 import { htmlColchon } from './colchon.js';
-import { htmlBancos, bancoDe } from './bancos.js';
+import { htmlBancos, bancoDe, cuentas } from './bancos.js';
 
 // ---------- Pantalla principal ----------
+
+/** La cifra grande de Inicio: el saldo de la cuenta principal o lo disponible para gastar. */
+function htmlCifraPrincipal(libre) {
+  const banco = cuentas().find((c) => c.nombre === db.estado.ajustes.cifraPrincipal);
+  const avisoLibre = libre < 0 ? '⚠️ Te has pasado del sobre Libre. Frena hasta el próximo ingreso.' : '';
+  if (!banco) {
+    return `
+      <section class="disponible ${libre < 0 ? 'en-rojo' : ''}" style="order:2">
+        <p>Disponible para gastar</p>
+        <strong data-testid="disponible">${euros(libre)}</strong>
+        <small>${avisoLibre || 'en tu sobre 🎉 Libre'}</small>
+      </section>`;
+  }
+  const desglose = banco.sobres.map((s) => `${SOBRES.find((x) => x.id === s).emoji} ${SOBRES.find((x) => x.id === s).nombre} ${euros(db.estado.sobres[s])}`).join(' + ');
+  const gastarEnOtro = !banco.sobres.includes('libre');
+  return `
+    <section class="disponible ${banco.total < 0 ? 'en-rojo' : ''}" style="order:2">
+      <p>🏦 ${esc(banco.nombre)} · cuenta principal</p>
+      <strong data-testid="principal">${euros(banco.total)}</strong>
+      <small>${desglose}</small>
+      ${gastarEnOtro ? `
+        <div class="para-gastar ${libre < 0 ? 'negativo' : ''}">
+          <span>🎉 Para gastar${bancoDe('libre') ? ` (${esc(bancoDe('libre'))})` : ''}</span>
+          <strong data-testid="disponible">${euros(libre)}</strong>
+        </div>
+        ${avisoLibre ? `<small>${avisoLibre}</small>` : ''}` : ''}
+    </section>`;
+}
 
 function renderInicio(el) {
   const { sobres, ingresos } = db.estado;
@@ -24,11 +52,7 @@ function renderInicio(el) {
 
   // En el móvil todo va en una columna en el orden de "order"; en ordenador, en dos columnas.
   const lateral = `
-    <section class="disponible ${libre < 0 ? 'en-rojo' : ''}" style="order:2">
-      <p>Disponible para gastar</p>
-      <strong data-testid="disponible">${euros(libre)}</strong>
-      <small>${libre < 0 ? '⚠️ Te has pasado del sobre Libre. Frena hasta el próximo ingreso.' : 'en tu sobre 🎉 Libre'}</small>
-    </section>
+    ${htmlCifraPrincipal(libre)}
     <button class="btn primario enorme" data-accion="nuevo-gasto" style="order:5">+ Gasto</button>
     ${ingresos.length ? '<button class="btn secundario ancho" data-accion="nuevo-ingreso" style="order:6">+ Ingreso</button>' : ''}
     <div class="chips" style="order:7">
@@ -75,6 +99,16 @@ function renderAjustes(el) {
       <p class="ayuda">Los porcentajes que se proponen al añadir un ingreso. Tienen que sumar 100 %.</p>
       ${htmlAjustesPorcentajes()}
     </section>`, `
+
+    <section class="tarjeta">
+      <h3>Pantalla de inicio</h3>
+      <label class="etiqueta">Cifra grande al abrir la app
+        <select class="campo" id="aj-cifra">
+          ${cuentas().map((c) => `<option value="${esc(c.nombre)}" ${db.estado.ajustes.cifraPrincipal === c.nombre ? 'selected' : ''}>🏦 Saldo de ${esc(c.nombre)}</option>`).join('')}
+          <option value="libre" ${cuentas().some((c) => c.nombre === db.estado.ajustes.cifraPrincipal) ? '' : 'selected'}>🎉 Disponible para gastar (sobre Libre)</option>
+        </select>
+      </label>
+    </section>
 
     <section class="tarjeta">
       <h3>Recordatorios</h3>
@@ -169,6 +203,14 @@ function iniciar() {
   // Cerrar la hoja tocando fuera.
   const hoja = document.getElementById('hoja');
   hoja.addEventListener('click', (e) => { if (e.target === hoja) cerrarHoja(); });
+
+  // Cifra grande de Inicio.
+  document.addEventListener('change', (e) => {
+    if (e.target.id !== 'aj-cifra') return;
+    db.estado.ajustes.cifraPrincipal = e.target.value;
+    guardar();
+    toast('Inicio actualizado ✓');
+  });
 
   // Importar copia.
   document.addEventListener('change', async (e) => {
