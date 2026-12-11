@@ -28,6 +28,12 @@ public class Puente {
         Widgets.guardar(actividad.getApplicationContext(), json);
     }
 
+    /** "Importar copia": la app abre su propio selector de archivos y luego pasa el texto a la web. */
+    @JavascriptInterface
+    public void elegirCopia() {
+        actividad.runOnUiThread(() -> ((MainActivity) actividad).abrirSelectorCopia());
+    }
+
     /** Guarda la copia en Descargas/MiLibreta. Devuelve dónde la ha guardado, o "" si falla. */
     @JavascriptInterface
     public String guardarArchivo(String nombre, String contenido) {

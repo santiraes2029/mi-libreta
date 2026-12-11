@@ -1,7 +1,7 @@
 // Arranque, navegación entre pantallas, pantalla principal y ajustes.
 
-import { db, guardar, exportar, leerCopia, reemplazarEstado, borrarTodo, pedirAlmacenamientoPersistente } from './storage.js';
-import { SOBRES, euros, esc, acciones, registrar, cerrarHoja, toast, plural, diasEntre, columnas } from './utils.js';
+import { db, guardar, exportar, leerCopia, leerTextoCopia, reemplazarEstado, borrarTodo, pedirAlmacenamientoPersistente } from './storage.js';
+import { SOBRES, euros, esc, acciones, registrar, abrirHoja, cerrarHoja, cabeceraHoja, toast, plural, diasEntre, columnas } from './utils.js';
 import { htmlAjustesPorcentajes, abrirIngreso } from './sobres.js';
 import * as gastos from './gastos.js';
 import * as deseos from './deseos.js';
@@ -122,7 +122,10 @@ function renderAjustes(el) {
       <p class="ayuda">Tus datos solo están en este dispositivo. Exporta una copia de vez en cuando, y úsala para pasarlos del ordenador al móvil.
         <br><strong>${ultima ? `Última copia: ${hace === 0 ? 'hoy' : `hace ${plural(hace, 'día', 'días')}`}` : 'Aún no has hecho ninguna copia.'}</strong></p>
       <button type="button" class="btn secundario ancho" data-accion="exportar">⬇️ Exportar copia (.json)</button>
-      <label class="btn secundario ancho">⬆️ Importar copia<input type="file" id="importar" accept="application/json,.json" hidden></label>
+      ${window.MiLibretaAndroid?.elegirCopia
+        ? `<button type="button" class="btn secundario ancho" data-accion="importar-android">⬆️ Importar copia</button>
+           <p class="ayuda">También puedes tocar el archivo en WhatsApp → <strong>Abrir con</strong> (o Compartir) → <strong>Mi Libreta</strong>.</p>`
+        : '<label class="btn secundario ancho">⬆️ Importar copia<input type="file" id="importar" accept="application/json,.json" hidden></label>'}
     </section>
 
     ${!window.MiLibretaAndroid && /Android/i.test(navigator.userAgent) ? `
@@ -204,6 +207,41 @@ registrar({
   },
 });
 
+// ---------- Importar copia ----------
+
+/** Enseña qué trae la copia y pide confirmación (con una hoja propia, no con confirm()). */
+function confirmarImportacion(nuevo) {
+  const dlg = abrirHoja(`
+    ${cabeceraHoja('Importar copia')}
+    <p>La copia tiene:</p>
+    <ul class="lista-simple">
+      <li><span>Ingresos</span><strong>${nuevo.ingresos.length}</strong></li>
+      <li><span>Gastos</span><strong>${nuevo.gastos.length}</strong></li>
+      <li><span>Metas</span><strong>${nuevo.metas.length}</strong></li>
+      <li><span>Regalos</span><strong>${nuevo.regalos.length}</strong></li>
+      ${SOBRES.map((s) => `<li><span>${s.emoji} ${s.nombre}</span><strong>${euros(nuevo.sobres[s.id])}</strong></li>`).join('')}
+    </ul>
+    <p class="ayuda">Los datos que haya ahora en este dispositivo se sustituyen por los de la copia.</p>
+    <button type="button" class="btn primario ancho" id="imp-ok">Sustituir mis datos por la copia</button>
+    <button type="button" class="btn secundario ancho" data-accion="cerrar-hoja">Cancelar</button>
+  `);
+  dlg.querySelector('#imp-ok').addEventListener('click', () => {
+    reemplazarEstado(nuevo);
+    cerrarHoja();
+    if (location.hash !== '#inicio') location.hash = '#inicio';
+    toast(`Copia importada ✓ ${plural(nuevo.gastos.length, 'gasto', 'gastos')}, ${plural(nuevo.ingresos.length, 'ingreso', 'ingresos')}`);
+  });
+}
+
+function errorImportacion(mensaje) {
+  abrirHoja(`
+    ${cabeceraHoja('No se ha podido importar')}
+    <p>${esc(mensaje)}</p>
+    <button type="button" class="btn primario ancho" data-accion="cerrar-hoja">Vale</button>`);
+}
+
+registrar({ 'importar-android': () => window.MiLibretaAndroid.elegirCopia() });
+
 /** Accesos directos de Android (mantener pulsado el icono): abren una hoja directamente. */
 const ACCIONES_URL = { 'nuevo-gasto': () => gastos.abrirGasto(), 'nuevo-ingreso': () => abrirIngreso() };
 function accionDesdeUrl() {
@@ -253,21 +291,24 @@ function iniciar() {
     toast('Inicio actualizado ✓');
   });
 
-  // Importar copia.
+  // Importar copia desde el navegador (en la app de Android la elige la propia app).
   document.addEventListener('change', async (e) => {
     if (e.target.id !== 'importar' || !e.target.files[0]) return;
     try {
-      const nuevo = await leerCopia(e.target.files[0]);
-      const resumenCopia = `${plural(nuevo.ingresos.length, 'ingreso', 'ingresos')}, ${plural(nuevo.gastos.length, 'gasto', 'gastos')}, ${plural(nuevo.metas.length, 'meta', 'metas')}`;
-      if (confirm(`La copia tiene ${resumenCopia}.\n¿Sustituir los datos de este dispositivo por los de la copia?`)) {
-        reemplazarEstado(nuevo);
-        toast('Copia importada ✓');
-      }
+      confirmarImportacion(await leerCopia(e.target.files[0]));
     } catch (err) {
-      alert(err.message);
+      errorImportacion(err.message);
     }
     e.target.value = '';
   });
+  // La app de Android llama a esto con el texto del archivo elegido o abierto desde WhatsApp.
+  window.miLibretaRecibirCopia = (texto) => {
+    try {
+      confirmarImportacion(leerTextoCopia(texto));
+    } catch (err) {
+      errorImportacion(err.message);
+    }
+  };
 
   window.addEventListener('hashchange', () => {
     if (accionDesdeUrl()) return;

@@ -15,8 +15,8 @@ android {
         applicationId 'io.github.santiraes2029.milibreta'
         minSdk 26
         targetSdk 34 // 35 obligaría a dibujar bajo las barras del sistema
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
 
     signingConfigs {

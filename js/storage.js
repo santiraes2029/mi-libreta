@@ -132,15 +132,20 @@ export async function exportar() {
   return true;
 }
 
-/** Lee un .json y lo valida. Devuelve el estado listo para usar (no lo aplica). */
-export async function leerCopia(archivo) {
+/** Valida el texto de una copia. Devuelve el estado listo para usar (no lo aplica). */
+export function leerTextoCopia(texto) {
   let datos;
   try {
-    datos = JSON.parse(await archivo.text());
+    datos = JSON.parse(String(texto ?? '').replace(/^\uFEFF/, ''));
   } catch {
-    throw new Error('El archivo no es un .json válido.');
+    throw new Error('El archivo no es un .json válido. ¿Es la copia que exportaste de Mi Libreta?');
   }
   return normalizar(datos);
+}
+
+/** Lee un .json elegido en un <input type="file">. */
+export async function leerCopia(archivo) {
+  return leerTextoCopia(await archivo.text());
 }
 
 export function reemplazarEstado(nuevo) {
