@@ -48,7 +48,7 @@ export const textoPartes = (partes) => Object.entries(partes)
   .filter(Boolean).join(', ');
 
 /** "Al ritmo actual la tendrás en diciembre de 2028", o null si no se puede calcular. */
-function prevision(m) {
+export function prevision(m) {
   const ritmo = Math.floor((ahorroMensual() * (m.porcentaje || 0)) / 100);
   if (!ritmo) return null;
   if (esInversion(m)) return { ritmo };

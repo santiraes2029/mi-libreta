@@ -1,6 +1,6 @@
 // Modo sin conexión: guarda la app en caché y la sirve desde ahí.
 // Al cambiar cualquier archivo, sube VERSION para que los móviles descarguen la nueva versión.
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = `mi-libreta-${VERSION}`;
 const ARCHIVOS = [
   './',
@@ -17,12 +17,17 @@ const ARCHIVOS = [
   'js/regalos.js',
   'js/colchon.js',
   'js/bancos.js',
+  'js/widgets.js',
   'js/resumen.js',
   'js/recordatorios.js',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
+  'icons/atajo-gasto.png',
+  'icons/atajo-ingreso.png',
+  'icons/atajo-resumen.png',
+  'icons/atajo-regalos.png',
 ];
 
 self.addEventListener('install', (e) => {

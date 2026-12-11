@@ -28,6 +28,12 @@ Regla principal: **simple, rápida y sin fricción.** Si apuntar un gasto lleva 
 
 - **🏦 Bancos:** cada sobre está en una cuenta real (por defecto Fijos y Emergencias en Santander; Libre y Ahorro en Revolut). Inicio muestra el total por banco y **"Cuadrar"** ajusta los sobres al saldo real: la diferencia va al sobre que elijas.
 
+- **Widgets** (debajo de la cifra principal):
+  - 💸 **Hoy puedes gastar**: lo que había en Libre al empezar el día ÷ días que quedan del mes, menos lo gastado hoy.
+  - 📅 **Gasto del mes**: lo gastado de Libre frente a lo que va de mes (verde / ámbar / rojo).
+  - 🎯 **Meta principal** (el Setup): % conseguido y fecha estimada.
+- **Accesos directos de Android** (mantener pulsado el icono): + Gasto, + Ingreso, Resumen y Regalos.
+
 ### 2. Ingresos y reparto en sobres
 Al añadir un ingreso, la app pide repartirlo en 4 sobres (los porcentajes se pueden cambiar):
 

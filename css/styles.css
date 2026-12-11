@@ -248,6 +248,42 @@ main {
 .banner-botones { display: flex; gap: 0.5rem; }
 .banner-botones .btn { flex: 1; min-height: 42px; }
 
+/* ---------- Widgets ---------- */
+
+.widgets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+.widget {
+  --c: var(--suave);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.7rem 0.65rem;
+  border: 0;
+  border-top: 4px solid var(--c);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--c) 9%, var(--superficie));
+  box-shadow: var(--sombra);
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.widget.verde { --c: var(--ok); }
+.widget.ambar { --c: var(--c-emergencias); }
+.widget.rojo { --c: var(--peligro); }
+.widget.meta-w { --c: var(--c-ahorro); }
+.w-titulo { font-size: 0.72rem; font-weight: 600; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-cifra { font-size: clamp(1rem, 4.6vw, 1.3rem); font-weight: 800; color: var(--c); white-space: nowrap; }
+.widget small { font-size: 0.68rem; line-height: 1.25; }
+.w-barra { position: relative; display: block; height: 7px; margin: 0.15rem 0; border-radius: 99px; background: color-mix(in srgb, var(--c) 18%, var(--superficie)); }
+.w-barra > span { display: block; width: var(--usado); height: 100%; border-radius: inherit; background: var(--c); }
+.w-barra > i { position: absolute; top: -3px; bottom: -3px; left: var(--hoy); width: 2px; background: var(--texto); opacity: 0.55; }
+@media (min-width: 900px) {
+  .widget { padding: 0.9rem 1rem; }
+  .w-titulo { font-size: 0.8rem; }
+  .w-cifra { font-size: 1.45rem; }
+  .widget small { font-size: 0.78rem; }
+}
+
 /* ---------- Bancos ---------- */
 
 .bancos { display: flex; flex-direction: column; gap: 0.7rem; }

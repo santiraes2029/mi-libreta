@@ -11,6 +11,7 @@ import * as resumen from './resumen.js';
 import * as recordatorios from './recordatorios.js';
 import { htmlColchon } from './colchon.js';
 import { htmlBancos, bancoDe, cuentas } from './bancos.js';
+import { htmlWidgets } from './widgets.js';
 
 // ---------- Pantalla principal ----------
 
@@ -63,6 +64,7 @@ function renderInicio(el) {
 
   const principal = `
     ${recordatorios.htmlBanner().replace('class="banner"', 'class="banner" style="order:1"')}
+    ${ingresos.length ? htmlWidgets('order:3') : ''}
     ${ingresos.length === 0 ? `
       <div class="tarjeta bienvenida" style="order:3">
         <strong>👋 Empieza por aquí</strong>
@@ -174,6 +176,17 @@ registrar({
   },
 });
 
+/** Accesos directos de Android (mantener pulsado el icono): abren una hoja directamente. */
+const ACCIONES_URL = { 'nuevo-gasto': () => gastos.abrirGasto(), 'nuevo-ingreso': () => abrirIngreso() };
+function accionDesdeUrl() {
+  const accion = ACCIONES_URL[location.hash.slice(1)];
+  if (!accion) return false;
+  history.replaceState(null, '', '#inicio');
+  pintar();
+  accion();
+  return true;
+}
+
 /** Revisa cosas que dependen de la fecha: gastos fijos y recordatorios. */
 function revisar() {
   const n = gastos.aplicarFijos();
@@ -228,7 +241,12 @@ function iniciar() {
     e.target.value = '';
   });
 
-  window.addEventListener('hashchange', () => { cerrarHoja(); pintar(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => {
+    if (accionDesdeUrl()) return;
+    cerrarHoja();
+    pintar();
+    window.scrollTo(0, 0);
+  });
   document.addEventListener('datos-cambiados', pintar);
   document.addEventListener('repintar', pintar);
   document.addEventListener('visibilitychange', () => {
@@ -245,6 +263,7 @@ function iniciar() {
 
   revisar();
   pintar();
+  accionDesdeUrl();
   pedirAlmacenamientoPersistente();
 
   if ('serviceWorker' in navigator) {

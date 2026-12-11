@@ -10,8 +10,71 @@
   "background_color": "#f4f5f1",
   "theme_color": "#0f766e",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Apuntar un gasto",
+      "short_name": "+ Gasto",
+      "url": "./#nuevo-gasto",
+      "icons": [
+        {
+          "src": "icons/atajo-gasto.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Apuntar un ingreso",
+      "short_name": "+ Ingreso",
+      "url": "./#nuevo-ingreso",
+      "icons": [
+        {
+          "src": "icons/atajo-ingreso.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Resumen de la semana",
+      "short_name": "Resumen",
+      "url": "./#resumen",
+      "icons": [
+        {
+          "src": "icons/atajo-resumen.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Regalos",
+      "short_name": "Regalos",
+      "url": "./#regalos",
+      "icons": [
+        {
+          "src": "icons/atajo-regalos.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
