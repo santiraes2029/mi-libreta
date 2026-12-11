@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primario">#0F766E</color>
+    <color name="texto">#1C2321</color>
+    <color name="suave">#5F6B67</color>
+    <color name="fondo">#FFFFFF</color>
+    <color name="verde">#15803D</color>
+    <color name="ambar">#B45309</color>
+    <color name="rojo">#DC2626</color>
+    <color name="rosa">#DB2777</color>
+    <color name="fondo_verde">#ECF7EF</color>
+    <color name="fondo_ambar">#FDF3E4</color>
+    <color name="fondo_rojo">#FDECEC</color>
+    <color name="fondo_rosa">#FCEDF4</color>
+</resources>

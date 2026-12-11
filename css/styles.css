@@ -433,6 +433,9 @@ button.mov:active { background: color-mix(in srgb, var(--texto) 5%, transparent)
 
 /* ---------- Ajustes ---------- */
 
+.pasos { margin: 0.4rem 0 0.8rem; padding-left: 1.2rem; color: var(--suave); font-size: 0.9rem; }
+.pasos li + li { margin-top: 0.3rem; }
+
 .tarjeta > .btn + .btn, .tarjeta > .btn + label.btn, .tarjeta > .ayuda + .btn { margin-top: 0.6rem; }
 .tarjeta h3 + .ayuda { margin-bottom: 0.8rem; }
 .fila-ajuste { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0; }

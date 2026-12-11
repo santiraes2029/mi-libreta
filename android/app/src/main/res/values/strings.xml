@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mi Libreta</string>
+    <string name="widget_hoy">💸 Para hoy</string>
+    <string name="widget_mes">📅 Gasto del mes</string>
+    <string name="widget_meta">🎯 Tu meta</string>
+    <string name="desc_hoy">Lo que puedes gastar hoy de tu sobre Libre</string>
+    <string name="desc_mes">Cuánto llevas gastado este mes, con semáforo</string>
+    <string name="desc_meta">Progreso de tu meta principal (el Setup)</string>
+</resources>

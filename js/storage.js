@@ -94,6 +94,18 @@ export function pedirAlmacenamientoPersistente() {
 
 export async function exportar() {
   const nombre = `mi-libreta-${claveDia()}.json`;
+  // En la app de Android: se guarda directamente en Descargas/MiLibreta.
+  if (window.MiLibretaAndroid) {
+    const donde = window.MiLibretaAndroid.guardarArchivo(nombre, JSON.stringify(db.estado, null, 2));
+    if (!donde) {
+      alert('No se ha podido guardar la copia.');
+      return false;
+    }
+    db.estado.avisos.ultimaCopia = new Date().toISOString();
+    guardar();
+    alert(`Copia guardada en ${donde}`);
+    return true;
+  }
   const archivo = new File([JSON.stringify(db.estado, null, 2)], nombre, { type: 'application/json' });
   const tactil = matchMedia('(pointer: coarse)').matches;
   let hecho = false;

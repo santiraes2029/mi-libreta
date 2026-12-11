@@ -79,6 +79,34 @@ function widgetMeta() {
     </a>`;
 }
 
+/**
+ * Datos para los widgets de la app de Android. Se mandan "en bruto" para que el widget
+ * pueda recalcular "Para hoy" y el mes cuando cambie el día, aunque no abras la app.
+ */
+export function datosParaAndroid(ahora = new Date()) {
+  const hoy = claveDia(ahora);
+  const mes = claveMes(ahora);
+  const m = metaPrincipal();
+  let meta = null;
+  if (m) {
+    const prev = prevision(m);
+    meta = {
+      titulo: `${m.emoji} ${m.nombre}`,
+      pct: Math.floor((m.objetivo ? m.ahorrado / m.objetivo : 0) * 100),
+      detalle: prev?.fecha ? `≈ ${prev.fecha}` : m.porcentaje ? `${euros(m.ahorrado)} de ${euros(m.objetivo)}` : 'En pausa',
+    };
+  }
+  return {
+    v: 1,
+    dia: hoy,
+    mes,
+    libre: db.estado.sobres.libre,
+    gastadoHoy: suma(gastosLibre((f) => claveDia(f) === hoy)),
+    gastadoMes: suma(gastosLibre((f) => claveMes(f) === mes)),
+    meta,
+  };
+}
+
 export function htmlWidgets(estilo = '') {
   return `<div class="widgets" style="${estilo}">${widgetHoy()}${widgetMes()}${widgetMeta()}</div>`;
 }

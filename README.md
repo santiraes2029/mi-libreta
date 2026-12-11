@@ -119,7 +119,9 @@ mi-libreta/
 │   ├── regalos.js      # regalos con presupuesto
 │   ├── resumen.js      # resumen semanal y rachas
 │   └── recordatorios.js
-└── icons/            # icon.svg + PNG 192/512, maskable y apple-touch-icon
+├── icons/            # icon.svg + PNG 192/512, maskable, apple-touch-icon y accesos directos
+├── descargas/        # mi-libreta.apk
+└── android/          # app de Android con los widgets
 ```
 
 ---
@@ -186,6 +188,30 @@ npx serve .
 ### Pasar los datos del ordenador al móvil
 
 Ajustes → **Exportar copia** en un dispositivo → **Importar copia** en el otro (sustituye los datos).
+
+---
+
+## 📱 App de Android (widgets en la pantalla de inicio)
+
+Una web no puede poner widgets en la pantalla de inicio de Android, así que hay una app mínima en `android/`:
+
+- **Abre la web** (`https://santiraes2029.github.io/mi-libreta/`) dentro de la app: los cambios de la web llegan solos, sin reinstalar.
+- Añade **3 widgets**: 💸 Para hoy, 📅 Gasto del mes y 🎯 Tu meta. La web le manda sus cifras (`MiLibretaAndroid.actualizarWidgets`) cada vez que cambian; el widget recalcula "Para hoy" y el mes al cambiar de día (cada 30 min).
+- **Copia de seguridad** dentro de la app: se guarda en `Descargas/MiLibreta` (`MiLibretaAndroid.guardarArchivo`).
+- La app guarda sus datos **aparte de Chrome**: al pasar a la app, exporta una copia desde la web e impórtala en la app.
+- Descarga: `descargas/mi-libreta.apk` (también desde Ajustes, abriendo la web en Android).
+
+### Compilar el APK
+
+Necesita JDK 17+, el SDK de Android (platform 35, build-tools 35) y Gradle 8.13+.
+
+```bash
+cd android
+echo "sdk.dir=/ruta/al/android-sdk" > local.properties
+gradle assembleRelease
+```
+
+La firma se lee de `android/keystore.properties` + `android/mi-libreta.jks`, que **no se suben al repositorio**. Hay que conservar esa clave: para instalar una versión nueva encima de la anterior, el APK debe ir firmado con la misma. Sin ella, habría que desinstalar (exportando antes los datos) e instalar de nuevo.
 
 ---
 

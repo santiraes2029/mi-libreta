@@ -1,6 +1,6 @@
 // Modo sin conexión: guarda la app en caché y la sirve desde ahí.
 // Al cambiar cualquier archivo, sube VERSION para que los móviles descarguen la nueva versión.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = `mi-libreta-${VERSION}`;
 const ARCHIVOS = [
   './',

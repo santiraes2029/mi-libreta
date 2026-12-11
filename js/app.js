@@ -11,7 +11,7 @@ import * as resumen from './resumen.js';
 import * as recordatorios from './recordatorios.js';
 import { htmlColchon } from './colchon.js';
 import { htmlBancos, bancoDe, cuentas } from './bancos.js';
-import { htmlWidgets } from './widgets.js';
+import { htmlWidgets, datosParaAndroid } from './widgets.js';
 
 // ---------- Pantalla principal ----------
 
@@ -125,6 +125,24 @@ function renderAjustes(el) {
       <label class="btn secundario ancho">⬆️ Importar copia<input type="file" id="importar" accept="application/json,.json" hidden></label>
     </section>
 
+    ${!window.MiLibretaAndroid && /Android/i.test(navigator.userAgent) ? `
+    <section class="tarjeta">
+      <h3>📱 App de Android con widgets</h3>
+      <p class="ayuda">Con la app puedes poner 💸 Para hoy, 📅 Gasto del mes y 🎯 Tu meta en la pantalla de inicio del móvil.</p>
+      <ol class="pasos">
+        <li><strong>Primero exporta una copia</strong> (botón de arriba): la app guarda sus datos aparte.</li>
+        <li>Descarga e instala la app. Android te pedirá permitir instalar apps de este origen.</li>
+        <li>Ábrela → Ajustes → <strong>Importar copia</strong>.</li>
+      </ol>
+      <a class="btn primario ancho" href="descargas/mi-libreta.apk" download="mi-libreta.apk">⬇️ Descargar la app (APK)</a>
+    </section>` : ''}
+
+    ${window.MiLibretaAndroid ? `
+    <section class="tarjeta">
+      <h3>📱 Widgets</h3>
+      <p class="ayuda">Mantén pulsado un hueco de tu pantalla de inicio → <strong>Widgets</strong> → <strong>Mi Libreta</strong>, y arrastra 💸 Para hoy, 📅 Gasto del mes o 🎯 Tu meta. Se actualizan cada vez que apuntas algo.</p>
+    </section>` : ''}
+
     <section class="tarjeta">
       <h3>Zona peligrosa</h3>
       <button type="button" class="btn peligro texto ancho" data-accion="borrar-todo">Borrar todos los datos</button>
@@ -149,7 +167,17 @@ const vistaActual = () => {
   return VISTAS[v] ? v : 'inicio';
 };
 
+/** En la app de Android, manda las cifras a los widgets de la pantalla de inicio. */
+function actualizarWidgetsAndroid() {
+  try {
+    window.MiLibretaAndroid?.actualizarWidgets(JSON.stringify(datosParaAndroid()));
+  } catch (err) {
+    console.warn('No se pudieron actualizar los widgets', err);
+  }
+}
+
 function pintar() {
+  actualizarWidgetsAndroid();
   const v = vistaActual();
   const main = document.getElementById('vista');
   VISTAS[v].render(main);

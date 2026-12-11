@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+// La firma se lee de keystore.properties (no se sube al repositorio).
+def propsFirma = new Properties()
+def archivoFirma = rootProject.file('keystore.properties')
+if (archivoFirma.exists()) archivoFirma.withInputStream { propsFirma.load(it) }
+
+android {
+    namespace 'io.github.santiraes2029.milibreta'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.santiraes2029.milibreta'
+        minSdk 26
+        targetSdk 34 // 35 obligaría a dibujar bajo las barras del sistema
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            if (archivoFirma.exists()) {
+                storeFile rootProject.file(propsFirma['storeFile'])
+                storePassword propsFirma['storePassword']
+                keyAlias propsFirma['keyAlias']
+                keyPassword propsFirma['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
