@@ -1,6 +1,6 @@
 // Modo sin conexión: guarda la app en caché y la sirve desde ahí.
 // Al cambiar cualquier archivo, sube VERSION para que los móviles descarguen la nueva versión.
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = `mi-libreta-${VERSION}`;
 const ARCHIVOS = [
   './',
@@ -16,6 +16,7 @@ const ARCHIVOS = [
   'js/metas.js',
   'js/regalos.js',
   'js/colchon.js',
+  'js/bancos.js',
   'js/resumen.js',
   'js/recordatorios.js',
   'icons/icon.svg',

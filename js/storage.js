@@ -4,7 +4,7 @@ import { claveDia } from './utils.js';
 
 const CLAVE = 'mi-libreta';
 export const VERSION = 1;
-const LISTAS = ['ingresos', 'gastos', 'fijos', 'deseos', 'metas', 'regalos'];
+const LISTAS = ['ingresos', 'gastos', 'fijos', 'deseos', 'metas', 'regalos', 'ajustesSaldo'];
 
 export function estadoInicial() {
   return {
@@ -16,9 +16,11 @@ export function estadoInicial() {
       recordatorios: { activos: true, diario: '21:00', semanal: 0 /* 0 = domingo */ },
       regalos: { presupuesto: 0, gastadoAntes: 0 }, // gastadoAntes: lo gastado antes de apuntar, sin detalle
       colchon: { minimo: null }, // lo mínimo que necesitas al mes; null = suma de los gastos fijos
+      bancos: { fijos: 'Santander', emergencias: 'Santander', libre: 'Revolut', ahorro: 'Revolut' }, // dónde está el dinero de cada sobre
     },
     sobres: { fijos: 0, ahorro: 0, emergencias: 0, libre: 0 },
     ingresos: [], // { id, fecha, importe, nota, reparto: { fijos, ahorro, emergencias, libre }, aMetas: { metaId: céntimos } }
+    ajustesSaldo: [], // { fecha, cambios: [{ sobre, dif }] } — al cuadrar con el banco
     gastos: [], //   { id, fecha, importe, sobre, nota, impulsivo, fijoId }
     fijos: [], //    { id, nombre, importe, diaDelMes, ultimoCobro: "AAAA-MM" }
     deseos: [], //   { id, nombre, precio, fechaAlta, estado, fechaDecision }
@@ -45,6 +47,7 @@ function normalizar(datos) {
       recordatorios: { ...base.ajustes.recordatorios, ...a.recordatorios },
       regalos: { ...base.ajustes.regalos, ...a.regalos },
       colchon: { ...base.ajustes.colchon, ...a.colchon },
+      bancos: { ...base.ajustes.bancos, ...a.bancos },
     },
     sobres: { ...base.sobres, ...datos.sobres },
     avisos: { ...base.avisos, ...datos.avisos },

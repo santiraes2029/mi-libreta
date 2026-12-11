@@ -10,6 +10,7 @@ import * as regalos from './regalos.js';
 import * as resumen from './resumen.js';
 import * as recordatorios from './recordatorios.js';
 import { htmlColchon } from './colchon.js';
+import { htmlBancos, bancoDe } from './bancos.js';
 
 // ---------- Pantalla principal ----------
 
@@ -49,9 +50,10 @@ function renderInicio(el) {
         <div class="sobre" style="--c:var(--c-${s.id})">
           <span>${s.emoji} ${s.nombre}</span>
           <strong class="${sobres[s.id] < 0 ? 'negativo' : ''}">${euros(sobres[s.id])}</strong>
-          <small class="solo-escritorio">${esc(s.desc)}</small>
+          <small>${bancoDe(s.id) ? `🏦 ${bancoDe(s.id)}` : ''}<span class="solo-escritorio">${bancoDe(s.id) ? ' · ' : ''}${esc(s.desc)}</span></small>
         </div>`).join('')}
     </div>
+    ${ingresos.length ? htmlBancos('order:4') : ''}
     ${ingresos.length || db.estado.fijos.length ? htmlColchon('order:8') : ''}
     ${ultimos.length ? `
       <section style="order:9">

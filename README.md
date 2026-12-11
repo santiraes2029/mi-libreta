@@ -26,6 +26,8 @@ Regla principal: **simple, rápida y sin fricción.** Si apuntar un gasto lleva 
 
 - **🛟 Colchón:** cuántos meses aguantarías sin ingresos con lo que hay en los sobres Fijos + Emergencias, según lo mínimo que necesitas al mes (o la suma de tus gastos fijos).
 
+- **🏦 Bancos:** cada sobre está en una cuenta real (por defecto Fijos y Emergencias en Santander; Libre y Ahorro en Revolut). Inicio muestra el total por banco y **"Cuadrar"** ajusta los sobres al saldo real: la diferencia va al sobre que elijas.
+
 ### 2. Ingresos y reparto en sobres
 Al añadir un ingreso, la app pide repartirlo en 4 sobres (los porcentajes se pueden cambiar):
 
@@ -129,7 +131,8 @@ Todo se guarda en `localStorage` (clave `mi-libreta`). **Los importes van en cé
     moneda: "EUR",
     recordatorios: { activos: true, diario: "21:00", semanal: 0 /* domingo */ },
     regalos: { presupuesto, gastadoAntes },
-    colchon: { minimo }               // lo mínimo al mes; null = suma de los gastos fijos
+    colchon: { minimo },              // lo mínimo al mes; null = suma de los gastos fijos
+    bancos: { fijos: "Santander", emergencias: "Santander", libre: "Revolut", ahorro: "Revolut" }
   },
   sobres:   { fijos: 0, ahorro: 0, emergencias: 0, libre: 0 },
   ingresos: [{ id, fecha, importe, nota, reparto: { fijos, ahorro, emergencias, libre }, aMetas: { metaId: céntimos } }],
@@ -138,6 +141,7 @@ Todo se guarda en `localStorage` (clave `mi-libreta`). **Los importes van en cé
   deseos:   [{ id, nombre, precio, fechaAlta, estado: "esperando" | "comprado" | "descartado", fechaDecision }],
   metas:    [{ id, nombre, emoji, objetivo /* null si es inversión */, ahorrado, porcentaje, tipo: "meta" | "inversion" }],
   regalos:  [{ id, persona, idea, ocasion, fecha, presupuesto, estado: "pendiente" | "comprado", importe, gastoId, fechaCompra }],
+  ajustesSaldo: [{ fecha, cambios: [{ sobre, dif }] }],   // historial de "Cuadrar con el banco"
   avisos:   { ultimoDiario, ultimoSemanal, ultimaCopia }
 }
 ```

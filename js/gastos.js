@@ -1,6 +1,7 @@
 // Registro rápido de gastos, lista del mes y gastos fijos recurrentes.
 
 import { db, guardar } from './storage.js';
+import { bancoDe } from './bancos.js';
 import {
   sobrePorId, uid, euros, aCentimos, aTextoImporte, esc, suma, abrirHoja, cerrarHoja,
   cabeceraHoja, campoImporte, errorHoja, toast, registrar, repintar, claveDia, claveMes,
@@ -91,6 +92,7 @@ export function abrirGasto(id = null) {
         <button type="button" class="btn-sobre ${g?.sobre === s ? 'actual' : ''}" data-sobre="${s}" style="--c:var(--c-${s})">
           <span class="e">${sobrePorId(s).emoji}</span><span>${sobrePorId(s).nombre}</span>
           <small class="${saldo(s) < 0 ? 'negativo' : ''}">${euros(saldo(s))}</small>
+          ${bancoDe(s) ? `<small class="banco">🏦 ${bancoDe(s)}</small>` : ''}
         </button>`).join('')}
     </div>
     ${g?.fijoId ? '<p class="ayuda">🔁 Este gasto se cobró automáticamente como gasto fijo.</p>' : ''}

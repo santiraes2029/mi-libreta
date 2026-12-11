@@ -3,6 +3,7 @@
 
 import { db, guardar } from './storage.js';
 import { nuevoGasto, borrarGasto } from './gastos.js';
+import { bancoDe } from './bancos.js';
 import {
   sobrePorId, uid, euros, aCentimos, aTextoImporte, esc, suma, abrirHoja, cerrarHoja, cabeceraHoja,
   campoImporte, errorHoja, toast, registrar, barra, plural, claveDia, desdeClaveDia, diasEntre, columnas,
@@ -142,12 +143,13 @@ function abrirCompra(id) {
     ${cabeceraHoja(`Comprado: ${r.persona}`)}
     ${campoImporte('rc-importe', r.presupuesto ? aTextoImporte(r.presupuesto) : '', '¿Cuánto ha costado?')}
     <p class="error" data-error></p>
-    <p class="ayuda">¿De qué sobre sale?</p>
+    <p class="ayuda">¿De qué sobre sale? Elige según la tarjeta con la que lo has pagado:</p>
     <div class="botones-sobre">
       ${ORDEN_BOTONES.map((s) => `
         <button type="button" class="btn-sobre" data-sobre="${s}" style="--c:var(--c-${s})">
           <span class="e">${sobrePorId(s).emoji}</span><span>${sobrePorId(s).nombre}</span>
           <small class="${db.estado.sobres[s] < 0 ? 'negativo' : ''}">${euros(db.estado.sobres[s])}</small>
+          ${bancoDe(s) ? `<small class="banco">🏦 ${bancoDe(s)}</small>` : ''}
         </button>`).join('')}
     </div>
     <button type="button" class="btn secundario ancho" id="rc-antes">Ya lo había pagado (no restar de mis sobres)</button>
