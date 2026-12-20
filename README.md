@@ -26,7 +26,7 @@ Regla principal: **simple, rápida y sin fricción.** Si apuntar un gasto lleva 
 
 - **🛟 Colchón:** cuántos meses aguantarías sin ingresos con lo que hay en los sobres Fijos + Emergencias, según lo mínimo que necesitas al mes (o la suma de tus gastos fijos).
 
-- **🏦 Bancos:** cada sobre está en una cuenta real (por defecto Fijos y Emergencias en Santander; Libre y Ahorro en Revolut). Inicio muestra el total por banco y **"Cuadrar"** ajusta los sobres al saldo real: la diferencia va al sobre que elijas.
+- **🏦 Bancos:** cada sobre está en una cuenta real, que se elige en Ajustes → Bancos (por defecto Libre en Santander, la tarjeta del día a día; Fijos, Emergencias y Ahorro en Revolut). Inicio muestra el total por banco y **"Cuadrar"** ajusta los sobres al saldo real: la diferencia va al sobre que elijas.
 
 - **Widgets** (debajo de la cifra principal):
   - 💸 **Hoy puedes gastar**: lo que había en Libre al empezar el día ÷ días que quedan del mes, menos lo gastado hoy.
@@ -140,7 +140,7 @@ Todo se guarda en `localStorage` (clave `mi-libreta`). **Los importes van en cé
     recordatorios: { activos: true, diario: "21:00", semanal: 0 /* domingo */ },
     regalos: { presupuesto, gastadoAntes },
     colchon: { minimo },              // lo mínimo al mes; null = suma de los gastos fijos
-    bancos: { fijos: "Santander", emergencias: "Santander", libre: "Revolut", ahorro: "Revolut" },
+    bancos: { fijos: "Revolut", emergencias: "Revolut", libre: "Santander", ahorro: "Revolut" },
     cifraPrincipal: "Santander"       // cifra grande de Inicio: un banco o "libre"
   },
   sobres:   { fijos: 0, ahorro: 0, emergencias: 0, libre: 0 },

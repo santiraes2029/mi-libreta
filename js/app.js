@@ -10,7 +10,7 @@ import * as regalos from './regalos.js';
 import * as resumen from './resumen.js';
 import * as recordatorios from './recordatorios.js';
 import { htmlColchon } from './colchon.js';
-import { htmlBancos, bancoDe, cuentas } from './bancos.js';
+import { htmlBancos, htmlAjustesBancos, bancoDe, cuentas } from './bancos.js';
 import { htmlWidgets, datosParaAndroid } from './widgets.js';
 
 // ---------- Pantalla principal ----------
@@ -27,7 +27,11 @@ function htmlCifraPrincipal(libre) {
         <small>${avisoLibre || 'en tu sobre 🎉 Libre'}</small>
       </section>`;
   }
-  const desglose = banco.sobres.map((s) => `${SOBRES.find((x) => x.id === s).emoji} ${SOBRES.find((x) => x.id === s).nombre} ${euros(db.estado.sobres[s])}`).join(' + ');
+  const desglose = banco.sobres.map((s) => {
+    const sobre = SOBRES.find((x) => x.id === s);
+    const cifra = euros(db.estado.sobres[s]);
+    return `${sobre.emoji} ${sobre.nombre} ${s === 'libre' ? `<span data-testid="disponible">${cifra}</span>` : cifra}`;
+  }).join(' + ');
   const gastarEnOtro = !banco.sobres.includes('libre');
   return `
     <section class="disponible ${banco.total < 0 ? 'en-rojo' : ''}" style="order:2">
@@ -101,6 +105,11 @@ function renderAjustes(el) {
       <p class="ayuda">Los porcentajes que se proponen al añadir un ingreso. Tienen que sumar 100 %.</p>
       ${htmlAjustesPorcentajes()}
     </section>`, `
+
+    <section class="tarjeta">
+      <h3>🏦 Bancos</h3>
+      ${htmlAjustesBancos()}
+    </section>
 
     <section class="tarjeta">
       <h3>Pantalla de inicio</h3>

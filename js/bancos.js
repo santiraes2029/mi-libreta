@@ -3,9 +3,11 @@
 
 import { db, guardar } from './storage.js';
 import {
-  SOBRES, sobrePorId, euros, aCentimos, abrirHoja, cerrarHoja, cabeceraHoja, campoImporte, errorHoja, toast,
+  SOBRES, sobrePorId, euros, esc, aCentimos, abrirHoja, cerrarHoja, cabeceraHoja, campoImporte, errorHoja, toast,
   registrar,
 } from './utils.js';
+
+const BANCOS = ['Santander', 'Revolut'];
 
 export const bancoDe = (sobre) => db.estado.ajustes.bancos?.[sobre] ?? '';
 
@@ -97,5 +99,29 @@ function abrirCuadrar() {
     toast(`Cuadrado ✓ ${cambios.map(({ sobre, dif }) => `${sobrePorId(sobre).nombre} ${dif > 0 ? '+' : '−'}${euros(Math.abs(dif))}`).join(', ')}`);
   });
 }
+
+// ---------- Ajustes: en qué banco está cada sobre ----------
+
+export function htmlAjustesBancos() {
+  const nombres = [...new Set([...BANCOS, ...Object.values(db.estado.ajustes.bancos ?? {}).filter(Boolean)])];
+  return `
+    <p class="ayuda">Elige en qué cuenta tienes el dinero de cada sobre. Inicio te dirá cuánto debería haber en cada banco, y al apuntar un gasto verás qué sobre va con cada tarjeta.</p>
+    ${SOBRES.map((s) => `
+      <div class="fila-ajuste">
+        <span>${s.emoji} ${s.nombre}</span>
+        <select class="campo corto" data-banco="${s.id}" aria-label="Banco del sobre ${s.nombre}">
+          ${nombres.map((n) => `<option value="${esc(n)}" ${bancoDe(s.id) === n ? 'selected' : ''}>🏦 ${esc(n)}</option>`).join('')}
+        </select>
+      </div>`).join('')}
+    <p class="ayuda">Cambiar esto no mueve dinero: después haz la transferencia en tu banco y pulsa «Cuadrar» en Inicio.</p>`;
+}
+
+document.addEventListener('change', (e) => {
+  const sobre = e.target.dataset?.banco;
+  if (!sobre) return;
+  db.estado.ajustes.bancos = { ...db.estado.ajustes.bancos, [sobre]: e.target.value };
+  guardar();
+  toast(`${sobrePorId(sobre).emoji} ${sobrePorId(sobre).nombre} → ${e.target.value} ✓`);
+});
 
 registrar({ 'cuadrar-bancos': () => abrirCuadrar() });
