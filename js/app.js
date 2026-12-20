@@ -251,6 +251,27 @@ function errorImportacion(mensaje) {
 
 registrar({ 'importar-android': () => window.MiLibretaAndroid.elegirCopia() });
 
+// ---------- Actualizaciones ----------
+// La app de Android (y la web instalada) pueden quedarse abiertas días. Al volver a ella,
+// si se ha publicado una versión nueva, se recarga sola (nunca con una hoja abierta).
+
+let versionCargada = null;
+
+async function versionPublicada() {
+  try {
+    const res = await fetch('service-worker.js', { cache: 'no-store' });
+    return (await res.text()).match(/VERSION = '([^']+)'/)?.[1] ?? null;
+  } catch {
+    return null; // sin conexión
+  }
+}
+
+async function buscarActualizacion() {
+  if (!versionCargada) return;
+  const v = await versionPublicada();
+  if (v && v !== versionCargada && !document.getElementById('hoja').open) location.reload();
+}
+
 /** Accesos directos de Android (mantener pulsado el icono): abren una hoja directamente. */
 const ACCIONES_URL = { 'nuevo-gasto': () => gastos.abrirGasto(), 'nuevo-ingreso': () => abrirIngreso() };
 function accionDesdeUrl() {
@@ -328,9 +349,11 @@ function iniciar() {
   document.addEventListener('datos-cambiados', pintar);
   document.addEventListener('repintar', pintar);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') { revisar(); if (!hoja.open) pintar(); }
+    if (document.visibilityState === 'visible') { revisar(); if (!hoja.open) pintar(); buscarActualizacion(); }
     else recordatorios.comprobar();
   });
+  versionPublicada().then((v) => { versionCargada = v; });
+  setInterval(() => document.visibilityState === 'visible' && buscarActualizacion(), 15 * 60_000);
 
   // Cada minuto: cuentas atrás de deseos, cambio de día, recordatorios.
   setInterval(() => {

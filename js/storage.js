@@ -3,7 +3,7 @@
 import { claveDia } from './utils.js';
 
 const CLAVE = 'mi-libreta';
-export const VERSION = 1;
+export const VERSION = 2;
 const LISTAS = ['ingresos', 'gastos', 'fijos', 'deseos', 'metas', 'regalos', 'ajustesSaldo'];
 
 export function estadoInicial() {
@@ -55,6 +55,14 @@ function normalizar(datos) {
   };
   for (const k of LISTAS) if (!Array.isArray(e[k])) e[k] = [];
   e.metas = e.metas.map((m) => ({ porcentaje: 0, tipo: 'meta', ...m }));
+
+  // v2: Libre pasa a Santander (la tarjeta del día a día) y lo apartado a Revolut,
+  // salvo que ya se hubiera cambiado el reparto a mano.
+  if ((Number(datos.version) || 1) < 2) {
+    const b = e.ajustes.bancos;
+    const repartoAntiguo = b.fijos === 'Santander' && b.emergencias === 'Santander' && b.libre === 'Revolut' && b.ahorro === 'Revolut';
+    if (repartoAntiguo) e.ajustes.bancos = { ...base.ajustes.bancos };
+  }
   e.version = VERSION;
   return e;
 }
