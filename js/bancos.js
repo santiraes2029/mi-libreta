@@ -74,6 +74,7 @@ export function htmlBancos(estilo = '') {
         ${lista.map((c) => `<span>🏦 ${c.nombre} <strong class="${c.total < 0 ? 'negativo' : ''}">${euros(c.total)}</strong></span>`).join('')}
       </div>
       <button class="btn secundario ancho" data-accion="cuadrar-bancos">¿No coincide con tu banco? Cuadrar</button>
+      <button class="btn secundario ancho" data-accion="repartir-todo">🔄 Repartir todo mi dinero de nuevo</button>
     </div>`;
 }
 

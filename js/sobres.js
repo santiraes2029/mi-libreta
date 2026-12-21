@@ -2,7 +2,7 @@
 
 import { db, guardar } from './storage.js';
 import { calcularParaMetas, moverAMetas, textoPartes } from './metas.js';
-import { htmlTransferencias } from './bancos.js';
+import { htmlTransferencias, bancoDe } from './bancos.js';
 import {
   SOBRES, uid, euros, aCentimos, esc, abrirHoja, cerrarHoja, cabeceraHoja,
   campoImporte, errorHoja, toast, registrar, nombreDia,
@@ -10,7 +10,7 @@ import {
 
 export const sumaPorcentajes = (p) => SOBRES.reduce((t, s) => t + (Number(p[s.id]) || 0), 0);
 
-/** Reparte un importe (céntimos) según los porcentajes. Lo que sobra por redondeo va al Ahorro. */
+/** Reparte un importe (céntimos) según los porcentajes. */
 export function calcularReparto(importe, porcentajes) {
   const r = {};
   let asignado = 0;
@@ -18,7 +18,10 @@ export function calcularReparto(importe, porcentajes) {
     r[s.id] = Math.floor((importe * (Number(porcentajes[s.id]) || 0)) / 100);
     asignado += r[s.id];
   }
-  r.ahorro += importe - asignado;
+  // Los céntimos del redondeo van al Ahorro; si el Ahorro está al 0 %, al sobre con más %.
+  const destino = (Number(porcentajes.ahorro) || 0) > 0 ? 'ahorro'
+    : SOBRES.reduce((m, s) => ((Number(porcentajes[s.id]) || 0) > (Number(porcentajes[m]) || 0) ? s.id : m), 'ahorro');
+  r[destino] += importe - asignado;
   return r;
 }
 
@@ -111,6 +114,49 @@ export function abrirIngreso() {
   importe.addEventListener('keydown', (e) => e.key === 'Enter' && confirmar());
 }
 
+// ---------- Hoja: repartir todo el dinero de nuevo ----------
+// Para empezar de cero: escribes todo lo que tienes y se reparte con tus porcentajes,
+// como si fuera un ingreso nuevo. Las metas no se tocan.
+
+function abrirRepartirTodo() {
+  const pct = db.estado.ajustes.porcentajes;
+  const dlg = abrirHoja(`
+    ${cabeceraHoja('🔄 Repartir todo mi dinero')}
+    <p class="ayuda">Escribe cuánto dinero tienes ahora <strong>en total</strong>, sumando tus bancos. Se reparte en tus sobres con tus porcentajes y te digo qué dejar en cada banco.</p>
+    ${campoImporte('rt-total', '', 'Dinero total que tienes')}
+    <ul class="lista-simple" data-previa></ul>
+    <p class="error" data-error></p>
+    <button type="button" class="btn primario ancho" id="rt-ok">Repartir así</button>
+  `);
+  const total = dlg.querySelector('#rt-total');
+  const previa = () => {
+    const c = aCentimos(total.value);
+    const r = calcularReparto(c > 0 ? c : 0, pct);
+    dlg.querySelector('[data-previa]').innerHTML = SOBRES.map((s) =>
+      `<li><span>${s.emoji} ${s.nombre} <small>${pct[s.id]} %${bancoDe(s.id) ? ` · ${esc(bancoDe(s.id))}` : ''}</small></span><strong>${euros(r[s.id])}</strong></li>`).join('');
+  };
+  total.addEventListener('input', previa);
+  previa();
+  total.focus();
+  const ok = () => {
+    const c = aCentimos(total.value);
+    if (!(c > 0)) return errorHoja('Escribe cuánto tienes en total.', total);
+    const antes = { ...db.estado.sobres };
+    const reparto = calcularReparto(c, pct);
+    db.estado.sobres = { ...reparto };
+    db.estado.ajustesSaldo.push({ fecha: new Date().toISOString(), tipo: 'repartir-todo', antes, despues: { ...reparto } });
+    guardar();
+    abrirHoja(`
+      ${cabeceraHoja('✅ Dinero repartido')}
+      <p>${euros(c)} repartidos en tus sobres. Si ahora lo tienes todo en un banco:</p>
+      ${htmlTransferencias(reparto) || '<p class="ayuda">No hace falta mover nada entre bancos.</p>'}
+      <p class="ayuda">Si ya tenías parte en el otro banco, pulsa después «Cuadrar» en Inicio y te digo exactamente cuánto falta mover.</p>
+      <button type="button" class="btn primario ancho" data-accion="cerrar-hoja">Hecho</button>`);
+  };
+  dlg.querySelector('#rt-ok').addEventListener('click', ok);
+  total.addEventListener('keydown', (e) => e.key === 'Enter' && ok());
+}
+
 // ---------- Hoja: detalle de un ingreso ----------
 
 export function abrirDetalleIngreso(id) {
@@ -153,6 +199,7 @@ export function htmlAjustesPorcentajes() {
 
 registrar({
   'nuevo-ingreso': () => abrirIngreso(),
+  'repartir-todo': () => abrirRepartirTodo(),
   'ver-ingreso': (b) => abrirDetalleIngreso(b.dataset.id),
   'guardar-porcentajes': () => {
     const p = Object.fromEntries([...document.querySelectorAll('#aj-pct [data-pct]')].map((x) => [x.dataset.pct, Number(x.value) || 0]));
