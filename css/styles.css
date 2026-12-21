@@ -298,6 +298,10 @@ main {
 .diferencia { margin: 0; font-weight: 700; font-size: 0.95rem; }
 .diferencia:empty { display: none; }
 
+.transferencia { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.8rem 0.9rem; border-radius: 14px; background: color-mix(in srgb, var(--primario) 10%, var(--superficie)); border-left: 4px solid var(--primario); }
+.transferencia strong { font-size: 1.02rem; }
+.transferencia small { font-size: 0.85rem; }
+
 /* ---------- Colchón ---------- */
 
 .colchon {

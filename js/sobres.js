@@ -2,6 +2,7 @@
 
 import { db, guardar } from './storage.js';
 import { calcularParaMetas, moverAMetas, textoPartes } from './metas.js';
+import { htmlTransferencias } from './bancos.js';
 import {
   SOBRES, uid, euros, aCentimos, esc, abrirHoja, cerrarHoja, cabeceraHoja,
   campoImporte, errorHoja, toast, registrar, nombreDia,
@@ -91,9 +92,20 @@ export function abrirIngreso() {
     if (dlg.querySelector('#i-recordar').checked) db.estado.ajustes.porcentajes = p;
     const ing = nuevoIngreso({ importe: c, nota: dlg.querySelector('#i-nota').value.trim(), reparto: calcularReparto(c, p) });
     guardar();
-    cerrarHoja();
     const partes = textoPartes(ing.aMetas);
-    toast(`+${euros(c)} repartidos. ${partes ? `${partes}. ` : ''}Para gastar: ${euros(db.estado.sobres.libre)}.`);
+    const transferencias = htmlTransferencias(ing.reparto);
+    if (!transferencias) {
+      cerrarHoja();
+      toast(`+${euros(c)} repartidos. ${partes ? `${partes}. ` : ''}Para gastar: ${euros(db.estado.sobres.libre)}.`);
+      return;
+    }
+    // Lo que hay que hacer ahora en el banco para que el dinero real coincida con los sobres.
+    abrirHoja(`
+      ${cabeceraHoja('✅ Ingreso repartido')}
+      <p>+${euros(c)} repartidos en tus sobres. Ahora, en tu banco:</p>
+      ${transferencias}
+      ${partes ? `<p class="ayuda">De tu Ahorro, a tus metas: ${partes}.</p>` : ''}
+      <button type="button" class="btn primario ancho" data-accion="cerrar-hoja">Hecho</button>`);
   };
   dlg.querySelector('#i-ok').addEventListener('click', confirmar);
   importe.addEventListener('keydown', (e) => e.key === 'Enter' && confirmar());
@@ -112,6 +124,7 @@ export function abrirDetalleIngreso(id) {
       ${SOBRES.map((s) => `<li><span>${s.emoji} ${s.nombre}</span><strong>${euros(ing.reparto[s.id])}</strong></li>`).join('')}
     </ul>
     ${textoPartes(ing.aMetas ?? {}) ? `<p class="ayuda">Del Ahorro fueron a tus metas: ${textoPartes(ing.aMetas)}.</p>` : ''}
+    ${htmlTransferencias(ing.reparto) ? `<p class="ayuda">Lo que había que mover entre bancos:</p>${htmlTransferencias(ing.reparto)}` : ''}
     <button type="button" class="btn peligro texto ancho" id="i-borrar">Borrar ingreso (deshace el reparto)</button>
   `);
   dlg.querySelector('#i-borrar').addEventListener('click', () => {

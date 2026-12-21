@@ -34,6 +34,8 @@ Regla principal: **simple, rápida y sin fricción.** Si apuntar un gasto lleva 
   - 🎯 **Meta principal** (el Setup): % conseguido y fecha estimada.
 - **Accesos directos de Android** (mantener pulsado el icono): + Gasto, + Ingreso, Resumen y Regalos.
 
+- **📲 Transferencias:** el dinero entra en el banco de cobro (Ajustes → Bancos → "El dinero me entra en"). Tras repartir un ingreso, la app dice cuánto pasar a cada banco ("Pasa 70 € de Santander a Revolut"). Al cuadrar, si el total coincide pero está en el banco equivocado, propone la transferencia en vez de tocar los sobres.
+
 ### 2. Ingresos y reparto en sobres
 Al añadir un ingreso, la app pide repartirlo en 4 sobres (los porcentajes se pueden cambiar):
 

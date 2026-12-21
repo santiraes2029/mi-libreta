@@ -18,6 +18,7 @@ export function estadoInicial() {
       colchon: { minimo: null }, // lo mínimo que necesitas al mes; null = suma de los gastos fijos
       bancos: { fijos: 'Revolut', emergencias: 'Revolut', libre: 'Santander', ahorro: 'Revolut' }, // dónde está el dinero de cada sobre
       cifraPrincipal: 'Santander', // la cifra grande de Inicio: el nombre de un banco o 'libre' (disponible para gastar)
+      bancoCobro: 'Santander', // el banco donde te entra el dinero (desde ahí se reparte a los demás)
     },
     sobres: { fijos: 0, ahorro: 0, emergencias: 0, libre: 0 },
     ingresos: [], // { id, fecha, importe, nota, reparto: { fijos, ahorro, emergencias, libre }, aMetas: { metaId: céntimos } }
