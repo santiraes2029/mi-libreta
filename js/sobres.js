@@ -25,10 +25,10 @@ export function calcularReparto(importe, porcentajes) {
   return r;
 }
 
-export function nuevoIngreso({ importe, nota = '', reparto, fecha = new Date().toISOString() }) {
+export function nuevoIngreso({ importe, nota = '', reparto, fecha = new Date().toISOString(), devolucion = false }) {
   // Una parte del Ahorro pasa sola a las metas que tienen %; se guarda para poder deshacerlo.
   const aMetas = calcularParaMetas(reparto.ahorro || 0);
-  const ingreso = { id: uid(), fecha, importe, nota, reparto, aMetas };
+  const ingreso = { id: uid(), fecha, importe, nota, reparto, aMetas, ...(devolucion ? { devolucion: true } : {}) };
   db.estado.ingresos.push(ingreso);
   for (const s of SOBRES) db.estado.sobres[s.id] += reparto[s.id] || 0;
   moverAMetas(aMetas);
@@ -52,7 +52,10 @@ export function abrirIngreso() {
   const dlg = abrirHoja(`
     ${cabeceraHoja('Nuevo ingreso')}
     ${campoImporte('i-importe')}
-    <input class="campo" id="i-nota" placeholder="Nota: nómina, venta, regalo…" maxlength="60" autocomplete="off">
+    <input class="campo" id="i-nota" placeholder="Nota: nómina, Bizum de…, venta…" maxlength="60" autocomplete="off">
+    <label class="interruptor"><input type="checkbox" id="i-devolucion"><span class="pista" aria-hidden="true"></span>↩️ Es una devolución <small>(te devuelven algo que pagaste tú)</small></label>
+    <p class="ayuda" data-solo-devolucion hidden>Va entero a 🎉 Libre: es dinero que ya era tuyo para gastar, así que no se reparte.</p>
+    <div data-solo-reparto>
     <p class="ayuda">Repártelo ahora, antes de que te dé tiempo a gastarlo:</p>
     <div class="reparto">
       ${SOBRES.map((s) => `
@@ -65,13 +68,19 @@ export function abrirIngreso() {
     <p class="suma-pct" data-suma></p>
     <p class="ayuda" data-metas></p>
     <label class="check"><input type="checkbox" id="i-recordar"> Usar estos % la próxima vez</label>
+    </div>
     <p class="error" data-error></p>
     <button type="button" class="btn primario ancho" id="i-ok">Repartir en sobres</button>
   `);
+  const devolucion = dlg.querySelector('#i-devolucion');
 
   const importe = dlg.querySelector('#i-importe');
   const leerPct = () => Object.fromEntries([...dlg.querySelectorAll('[data-pct]')].map((x) => [x.dataset.pct, Number(x.value) || 0]));
   const actualizar = () => {
+    const esDevolucion = devolucion.checked;
+    dlg.querySelector('[data-solo-reparto]').hidden = esDevolucion;
+    dlg.querySelector('[data-solo-devolucion]').hidden = !esDevolucion;
+    dlg.querySelector('#i-ok').textContent = esDevolucion ? 'Devolver a 🎉 Libre' : 'Repartir en sobres';
     const p = leerPct();
     const total = sumaPorcentajes(p);
     const c = aCentimos(importe.value);
@@ -84,12 +93,30 @@ export function abrirIngreso() {
     dlg.querySelector('[data-metas]').textContent = partes ? `Del Ahorro van solos: ${partes}.` : '';
   };
   dlg.querySelectorAll('input').forEach((x) => x.addEventListener('input', actualizar));
+  devolucion.addEventListener('change', actualizar);
   actualizar();
   importe.focus();
 
   const confirmar = () => {
     const c = aCentimos(importe.value);
     if (!(c > 0)) return errorHoja('Escribe cuánto has cobrado.', importe);
+    if (devolucion.checked) {
+      const reparto = { fijos: 0, ahorro: 0, emergencias: 0, libre: c };
+      nuevoIngreso({ importe: c, nota: dlg.querySelector('#i-nota').value.trim() || 'Devolución', reparto, devolucion: true });
+      guardar();
+      const transferencias = htmlTransferencias(reparto);
+      if (!transferencias) {
+        cerrarHoja();
+        toast(`↩️ +${euros(c)} vuelven a 🎉 Libre. Para gastar: ${euros(db.estado.sobres.libre)}.`);
+        return;
+      }
+      abrirHoja(`
+        ${cabeceraHoja('↩️ Devolución apuntada')}
+        <p>+${euros(c)} vuelven a 🎉 Libre. Ahora, en tu banco:</p>
+        ${transferencias}
+        <button type="button" class="btn primario ancho" data-accion="cerrar-hoja">Hecho</button>`);
+      return;
+    }
     const p = leerPct();
     if (sumaPorcentajes(p) !== 100) return errorHoja('Los porcentajes tienen que sumar 100 %.');
     if (dlg.querySelector('#i-recordar').checked) db.estado.ajustes.porcentajes = p;

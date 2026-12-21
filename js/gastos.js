@@ -257,8 +257,8 @@ export function htmlMovimiento(m) {
   if (m.tipo === 'ingreso') {
     return `
       <button class="mov" data-accion="ver-ingreso" data-id="${m.id}">
-        <span class="mov-icono" style="--c:var(--ok)">💶</span>
-        <span class="mov-texto"><strong>${esc(m.nota || 'Ingreso')}</strong><small>Repartido en sobres</small></span>
+        <span class="mov-icono" style="--c:var(--ok)">${m.devolucion ? '↩️' : '💶'}</span>
+        <span class="mov-texto"><strong>${esc(m.nota || 'Ingreso')}</strong><small>${m.devolucion ? '↩️ Devolución · vuelve a Libre' : 'Repartido en sobres'}</small></span>
         <span class="mov-importe positivo">+${euros(m.importe)}</span>
       </button>`;
   }

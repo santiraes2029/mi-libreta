@@ -46,6 +46,8 @@ Al añadir un ingreso, la app pide repartirlo en 4 sobres (los porcentajes se pu
 | 🚨 Emergencias | Imprevistos | 10 % |
 | 🎉 Libre | Lo que puedo gastar sin culpa | 20 % |
 
+- **↩️ Devoluciones:** en "+ Ingreso", la casilla "Es una devolución" (un Bizum de alguien que te devuelve algo que pagaste tú) manda el dinero entero a Libre, sin repartir.
+
 ### 3. Registro rápido de gastos
 - Importe + sobre/categoría → guardar. Máximo 2 toques.
 - Nota opcional.
