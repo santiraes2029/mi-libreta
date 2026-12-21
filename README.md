@@ -57,6 +57,8 @@ Al añadir un ingreso, la app pide repartirlo en 4 sobres (los porcentajes se pu
 - Defino una vez mis gastos mensuales (alquiler, móvil, Netflix…).
 - Cada mes se descuentan solos del sobre **Fijos**.
 
+- **Aviso antes del cobro:** uno o dos días antes de cada gasto fijo, Inicio avisa ("Claude se cobra pasado mañana: 20 €, ten el dinero en Revolut") hasta que pulsas "Ya lo tengo".
+
 ### 5. Lista de deseos (freno a los impulsos) ⏳
 - Si quiero algo que no estaba planeado, lo añado aquí con su precio.
 - Tiene que esperar **48 horas** antes de poder marcarlo como "comprado".

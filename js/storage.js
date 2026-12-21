@@ -28,7 +28,7 @@ export function estadoInicial() {
     deseos: [], //   { id, nombre, precio, fechaAlta, estado, fechaDecision }
     metas: [], //    { id, nombre, emoji, objetivo, ahorrado, porcentaje (del Ahorro), tipo: 'meta' | 'inversion' }
     regalos: [], //  { id, persona, idea, ocasion, fecha, presupuesto, estado: 'pendiente' | 'comprado', importe, gastoId, fechaCompra }
-    avisos: { ultimoDiario: null, ultimoSemanal: null, ultimaCopia: null },
+    avisos: { ultimoDiario: null, ultimoSemanal: null, ultimaCopia: null, fijos: {} }, // fijos: { fijoId: 'AAAA-MM' ya avisado }
   };
 }
 

@@ -5,7 +5,7 @@ import { bancoDe } from './bancos.js';
 import {
   sobrePorId, uid, euros, aCentimos, aTextoImporte, esc, suma, abrirHoja, cerrarHoja,
   cabeceraHoja, campoImporte, errorHoja, toast, registrar, repintar, claveDia, claveMes,
-  desdeClaveDia, sumarMeses, mesLargo, nombreDia, fechaCorta, columnas,
+  desdeClaveDia, sumarMeses, mesLargo, nombreDia, fechaCorta, columnas, diasEntre,
 } from './utils.js';
 
 // ================= Datos =================
@@ -50,6 +50,34 @@ function ultimoCobroInicial(dia, hoy = new Date()) {
 }
 
 export const proximoCobro = (f) => fechaCobro(sumarMeses(f.ultimoCobro, 1), f.diaDelMes);
+
+// ---------- Aviso antes de un cobro fijo ----------
+// Uno o dos días antes, para tener el dinero en la cuenta de la que se cobra (p. ej. Claude en Revolut).
+
+const DIAS_ANTES = 2;
+
+export function cobrosProximos(ahora = new Date()) {
+  const vistos = db.estado.avisos.fijos ?? {};
+  return db.estado.fijos
+    .map((f) => ({ f, fecha: proximoCobro(f), dias: diasEntre(ahora, proximoCobro(f)) }))
+    .filter(({ f, fecha, dias }) => dias >= 0 && dias <= DIAS_ANTES && vistos[f.id] !== claveMes(fecha))
+    .sort((a, b) => a.dias - b.dias);
+}
+
+export function htmlAvisosFijos(estilo = '') {
+  const lista = cobrosProximos();
+  if (!lista.length) return '';
+  const banco = bancoDe('fijos');
+  const cuando = (d) => (d === 0 ? 'hoy' : d === 1 ? 'mañana' : 'pasado mañana');
+  return lista.map(({ f, fecha, dias }) => `
+    <div class="banner aviso-fijo" role="status" style="${estilo}">
+      <p><strong>📅 ${esc(f.nombre)} se cobra ${cuando(dias)} (${fechaCorta(fecha)}): ${euros(f.importe)}</strong><br>
+      <small>${banco ? `Asegúrate de tener ese dinero en 🏦 ${esc(banco)}.` : 'Asegúrate de tener ese dinero en la cuenta.'} Tu sobre 🏠 Fijos tiene ${euros(db.estado.sobres.fijos)}.</small></p>
+      <div class="banner-botones">
+        <button class="btn primario" data-accion="fijo-avisado" data-id="${f.id}" data-mes="${claveMes(fecha)}">Ya lo tengo</button>
+      </div>
+    </div>`).join('');
+}
 
 /**
  * Descuenta del sobre Fijos los gastos fijos cuyo día ya ha llegado.
@@ -298,6 +326,11 @@ registrar({
   'nuevo-fijo': () => abrirFijo(),
   'editar-fijo': (b) => abrirFijo(b.dataset.id),
   'gastos-pestana': (b) => { pestana = b.dataset.p; repintar(); },
+  'fijo-avisado': (b) => {
+    db.estado.avisos.fijos = { ...(db.estado.avisos.fijos ?? {}), [b.dataset.id]: b.dataset.mes };
+    guardar();
+    toast('👍 Perfecto, cobro preparado');
+  },
   'gastos-mes': (b) => { mesVista = sumarMeses(mesVista, Number(b.dataset.d)); repintar(); },
 });
 

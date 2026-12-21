@@ -68,6 +68,7 @@ function renderInicio(el) {
 
   const principal = `
     ${recordatorios.htmlBanner().replace('class="banner"', 'class="banner" style="order:1"')}
+    ${gastos.htmlAvisosFijos('order:1')}
     ${ingresos.length ? htmlWidgets('order:3') : ''}
     ${ingresos.length === 0 ? `
       <div class="tarjeta bienvenida" style="order:3">
