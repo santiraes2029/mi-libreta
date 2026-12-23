@@ -3,7 +3,7 @@
 
 import { db, guardar } from './storage.js';
 import {
-  SOBRES, sobrePorId, euros, esc, aCentimos, abrirHoja, cerrarHoja, cabeceraHoja, campoImporte, errorHoja, toast,
+  SOBRES, sobrePorId, euros, esc, aCentimos, aTextoImporte, abrirHoja, cerrarHoja, cabeceraHoja, campoImporte, errorHoja, toast,
   registrar,
 } from './utils.js';
 
@@ -61,9 +61,6 @@ export function cuentas() {
   return lista;
 }
 
-/** A qué sobre va por defecto la diferencia al cuadrar: el más "flexible" de esa cuenta. */
-const PREFERENCIA = ['libre', 'emergencias', 'ahorro', 'fijos'];
-const sobrePorDefecto = (c) => PREFERENCIA.find((s) => c.sobres.includes(s));
 
 export function htmlBancos(estilo = '') {
   const lista = cuentas();
@@ -78,76 +75,94 @@ export function htmlBancos(estilo = '') {
     </div>`;
 }
 
+/** Lee un importe que puede ser negativo ("-5", "−5,20"). null si está vacío, NaN si no es válido. */
+function leerImporte(texto) {
+  const v = String(texto ?? '').trim();
+  if (!v) return null;
+  const neg = /^[-−]/.test(v);
+  const c = aCentimos(v.replace(/^[-−]/, ''));
+  return Number.isNaN(c) ? NaN : neg ? -c : c;
+}
+
+const textoImporte = (c) => (c < 0 ? '-' : '') + aTextoImporte(Math.abs(c));
+
+/**
+ * Cuadrar sobre a sobre: escribes lo que hay de verdad en cada sobre (en Revolut, cada pocket;
+ * en Santander, el saldo) y la app pone exactamente eso. Si en total cuadra pero está en el banco
+ * equivocado, avisa de que falta una transferencia en vez de cambiar los sobres.
+ */
 function abrirCuadrar() {
   const lista = cuentas();
+  const sueltos = SOBRES.filter((s) => !bancoDe(s.id)).map((s) => s.id);
+  const grupos = [...lista.map((c) => ({ nombre: c.nombre, sobres: c.sobres })), ...(sueltos.length ? [{ nombre: '', sobres: sueltos }] : [])];
   const dlg = abrirHoja(`
-    ${cabeceraHoja('Cuadrar con el banco')}
-    <p class="ayuda">Abre la app de cada banco y escribe el saldo que tienes ahora. La diferencia se suma o se resta en el sobre que elijas. Deja en blanco el banco que no quieras tocar.</p>
-    ${lista.map((c, i) => `
-      <section class="cuadre" data-i="${i}">
-        <h3>🏦 ${c.nombre}</h3>
-        <p class="ayuda">En la app: ${c.sobres.map((s) => `${sobrePorId(s).emoji} ${sobrePorId(s).nombre} ${euros(db.estado.sobres[s])}`).join(' + ')} = <strong>${euros(c.total)}</strong></p>
-        <label class="etiqueta">Saldo real en ${c.nombre}${c.sobres.includes('ahorro') ? ' <small>(sin contar las huchas de tus metas)</small>' : ''}
-          ${campoImporte(`cb-${i}`, '', `Saldo real en ${c.nombre}`)}
-        </label>
-        <p class="diferencia" data-dif></p>
-        <div class="opciones" role="radiogroup" aria-label="Sobre donde ajustar la diferencia de ${c.nombre}">
-          ${c.sobres.map((s) => `<label><input type="radio" name="cb-sobre-${i}" value="${s}" ${s === sobrePorDefecto(c) ? 'checked' : ''}><span>${sobrePorId(s).emoji} ${sobrePorId(s).nombre}</span></label>`).join('')}
-        </div>
+    ${cabeceraHoja('Cuadrar con tus bancos')}
+    <p class="ayuda">Escribe lo que tienes <strong>de verdad</strong> en cada sobre: en Revolut, lo que hay en cada pocket; en Santander, el saldo. La app pondrá exactamente esas cantidades.</p>
+    ${grupos.map((g) => `
+      <section class="cuadre">
+        <h3>${g.nombre ? `🏦 ${esc(g.nombre)}` : 'Sin banco'}</h3>
+        ${g.sobres.map((s) => `
+          <label class="fila-cuadre">
+            <span>${sobrePorId(s).emoji} ${sobrePorId(s).nombre}<small>En la app: ${euros(db.estado.sobres[s])}</small></span>
+            <span class="cuadre-importe"><input class="campo" inputmode="decimal" autocomplete="off" data-sobre-real="${s}" value="${textoImporte(db.estado.sobres[s])}" aria-label="Lo que hay de verdad en ${sobrePorId(s).nombre}">€</span>
+          </label>`).join('')}
+        ${g.nombre && g.sobres.length > 1 ? `<p class="ayuda total-cuadre">Total en ${esc(g.nombre)}: <strong data-total="${esc(g.nombre)}"></strong></p>` : ''}
       </section>`).join('')}
+    <p class="diferencia" data-resumen></p>
     <div class="transferencia" data-mover hidden></div>
     <p class="error" data-error></p>
     <button type="button" class="btn primario ancho" id="cb-mover" data-accion="cerrar-hoja" hidden>Vale, lo paso ahora en el banco</button>
-    <button type="button" class="btn primario ancho" id="cb-ok">Cuadrar</button>
+    <button type="button" class="btn primario ancho" id="cb-ok">Guardar estas cantidades</button>
   `);
 
-  const leer = (i) => {
-    const v = dlg.querySelector(`#cb-${i}`).value.trim();
-    if (!v) return null;
-    const neg = v.startsWith('-') || v.startsWith('−');
-    const c = aCentimos(v.replace(/^[-−]/, ''));
-    return Number.isNaN(c) ? NaN : neg ? -c : c;
-  };
+  const leerTodo = () => Object.fromEntries([...dlg.querySelectorAll('[data-sobre-real]')].map((x) => [x.dataset.sobreReal, leerImporte(x.value)]));
+
   const actualizar = () => {
-    const difs = lista.map((c, i) => {
-      const real = leer(i);
-      const p = dlg.querySelector(`.cuadre[data-i="${i}"] [data-dif]`);
-      if (real === null || Number.isNaN(real)) { p.textContent = ''; return null; }
-      const dif = real - c.total;
-      p.textContent = dif === 0 ? '✓ Ya cuadra' : `Diferencia: ${dif > 0 ? '+' : '−'}${euros(Math.abs(dif))}`;
-      p.className = `diferencia ${dif === 0 ? 'positivo' : ''}`;
-      return dif;
+    const reales = leerTodo();
+    const valor = (s) => (reales[s] === null || Number.isNaN(reales[s]) ? db.estado.sobres[s] : reales[s]);
+    // Totales por banco y lo que cambia cada sobre
+    const difBanco = lista.map((c) => {
+      const total = c.sobres.reduce((t, s) => t + valor(s), 0);
+      const el = dlg.querySelector(`[data-total="${CSS.escape(c.nombre)}"]`);
+      if (el) el.textContent = euros(total);
+      return { c, dif: total - c.total };
     });
-    // Si en total cuadra pero está en el banco equivocado, no hay que tocar los sobres: hay que mover dinero.
+    const cambios = SOBRES.filter((s) => valor(s.id) !== db.estado.sobres[s.id])
+      .map((s) => `${s.emoji} ${s.nombre} ${valor(s.id) > db.estado.sobres[s.id] ? '+' : '−'}${euros(Math.abs(valor(s.id) - db.estado.sobres[s.id]))}`);
+    const resumen = dlg.querySelector('[data-resumen]');
+    resumen.textContent = cambios.length ? `Cambios: ${cambios.join(' · ')}` : '✓ Ya cuadra con lo que dice la app';
+    resumen.className = `diferencia ${cambios.length ? '' : 'positivo'}`;
+    // ¿Es solo dinero en el banco equivocado? (un banco de más y otro de menos, mismo total)
+    const conDif = difBanco.filter((x) => x.dif);
+    const deMas = conDif.find((x) => x.dif > 0);
+    const deMenos = conDif.find((x) => x.dif < 0);
+    const esMover = conDif.length === 2 && deMas && deMenos && Math.abs(deMas.dif + deMenos.dif) <= 100;
     const mover = dlg.querySelector('[data-mover]');
-    const conDif = difs.map((d, i) => ({ d, c: lista[i] })).filter((x) => x.d);
-    const deMas = conDif.find((x) => x.d > 0);
-    const deMenos = conDif.find((x) => x.d < 0);
-    const esMover = conDif.length === 2 && deMas && deMenos && Math.abs(deMas.d + deMenos.d) <= 100;
     mover.hidden = !esMover;
     dlg.querySelector('#cb-mover').hidden = !esMover;
     const ok = dlg.querySelector('#cb-ok');
-    ok.textContent = esMover ? 'Ajustar los sobres igualmente' : 'Cuadrar';
+    ok.textContent = esMover ? 'Guardar estas cantidades igualmente' : 'Guardar estas cantidades';
     ok.className = `btn ${esMover ? 'secundario' : 'primario'} ancho`;
     if (esMover) {
-      const cantidad = Math.min(deMas.d, -deMenos.d);
-      mover.innerHTML = `<strong>📲 Pasa ${euros(cantidad)} de ${esc(deMas.c.nombre)} a ${esc(deMenos.c.nombre)}</strong>
-        <small>En total tienes lo que dice la app, solo que está en el banco equivocado. Haz la transferencia y listo: no hace falta tocar los sobres.</small>`;
+      mover.innerHTML = `<strong>📲 ¿Falta pasar ${euros(Math.min(deMas.dif, -deMenos.dif))} de ${esc(deMas.c.nombre)} a ${esc(deMenos.c.nombre)}?</strong>
+        <small>En total tienes lo mismo que dice la app, solo que en el banco equivocado. Si es eso, haz la transferencia y no cambies los sobres.</small>`;
     }
   };
-  dlg.querySelectorAll('input').forEach((x) => x.addEventListener('input', actualizar));
-  dlg.querySelector('#cb-0')?.focus();
+  dlg.querySelectorAll('[data-sobre-real]').forEach((x) => {
+    x.addEventListener('input', actualizar);
+    x.addEventListener('focus', () => x.select());
+  });
+  actualizar();
 
   dlg.querySelector('#cb-ok').addEventListener('click', () => {
+    const reales = leerTodo();
     const cambios = [];
-    for (const [i, c] of lista.entries()) {
-      const real = leer(i);
-      if (real === null) continue;
-      if (Number.isNaN(real)) return errorHoja(`Revisa el saldo de ${c.nombre}.`, dlg.querySelector(`#cb-${i}`));
-      const dif = real - c.total;
-      if (!dif) continue;
-      const sobre = dlg.querySelector(`[name="cb-sobre-${i}"]:checked`).value;
-      cambios.push({ sobre, dif });
+    for (const s of SOBRES) {
+      const real = reales[s.id];
+      if (real === null || real === undefined) continue;
+      if (Number.isNaN(real)) return errorHoja(`Revisa la cantidad de ${s.nombre}.`, dlg.querySelector(`[data-sobre-real="${s.id}"]`));
+      const dif = real - db.estado.sobres[s.id];
+      if (dif) cambios.push({ sobre: s.id, dif });
     }
     if (!cambios.length) { cerrarHoja(); return toast('Todo cuadra ✓'); }
     for (const { sobre, dif } of cambios) db.estado.sobres[sobre] += dif;

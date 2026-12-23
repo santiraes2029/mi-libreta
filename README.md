@@ -26,7 +26,7 @@ Regla principal: **simple, rápida y sin fricción.** Si apuntar un gasto lleva 
 
 - **🛟 Colchón:** cuántos meses aguantarías sin ingresos con lo que hay en los sobres Fijos + Emergencias, según lo mínimo que necesitas al mes (o la suma de tus gastos fijos).
 
-- **🏦 Bancos:** cada sobre está en una cuenta real, que se elige en Ajustes → Bancos (por defecto Libre en Santander, la tarjeta del día a día; Fijos, Emergencias y Ahorro en Revolut). Inicio muestra el total por banco y **"Cuadrar"** ajusta los sobres al saldo real: la diferencia va al sobre que elijas.
+- **🏦 Bancos:** cada sobre está en una cuenta real, que se elige en Ajustes → Bancos (por defecto Libre en Santander, la tarjeta del día a día; Fijos, Emergencias y Ahorro en Revolut). Inicio muestra el total por banco y **"Cuadrar"** se hace sobre a sobre: escribes lo que hay de verdad en cada uno (en Revolut, cada pocket; en Santander, el saldo) y la app pone exactamente esas cantidades.
 
 - **Widgets** (debajo de la cifra principal):
   - 💸 **Hoy puedes gastar**: lo que había en Libre al empezar el día ÷ días que quedan del mes, menos lo gastado hoy.
