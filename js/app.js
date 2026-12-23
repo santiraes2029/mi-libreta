@@ -252,6 +252,53 @@ function errorImportacion(mensaje) {
 
 registrar({ 'importar-android': () => window.MiLibretaAndroid.elegirCopia() });
 
+// ---------- Ajustes preparados ----------
+// Ajustes de saldo que el dueño pidió hacer por él: se aplican una sola vez al abrir la app
+// en su móvil, se enseñan y se pueden deshacer. Importes en céntimos.
+
+const AJUSTES_PREPARADOS = [
+  {
+    id: '2026-12-23-pockets-revolut',
+    soloApp: true,
+    texto: 'tus pockets de Revolut',
+    sobres: { fijos: 9200, ahorro: 3000, emergencias: 21500 },
+  },
+];
+
+function aplicarAjustesPreparados() {
+  for (const a of AJUSTES_PREPARADOS) {
+    const hechos = db.estado.avisos.ajustesHechos ?? [];
+    if (hechos.includes(a.id) || (a.soloApp && !window.MiLibretaAndroid)) continue;
+    const cambios = Object.entries(a.sobres)
+      .map(([sobre, valor]) => ({ sobre, dif: valor - db.estado.sobres[sobre] }))
+      .filter((c) => c.dif);
+    for (const { sobre, dif } of cambios) db.estado.sobres[sobre] += dif;
+    db.estado.avisos.ajustesHechos = [...hechos, a.id];
+    const registro = { fecha: new Date().toISOString(), cambios, origen: a.id };
+    if (cambios.length) db.estado.ajustesSaldo.push(registro);
+    guardar();
+    if (!cambios.length) continue;
+    const dlg = abrirHoja(`
+      ${cabeceraHoja('✅ Ajuste hecho')}
+      <p>He puesto tus sobres igual que ${esc(a.texto)}:</p>
+      <ul class="lista-simple">
+        ${cambios.map(({ sobre, dif }) => {
+          const s = SOBRES.find((x) => x.id === sobre);
+          return `<li><span>${s.emoji} ${s.nombre}</span><strong>${euros(db.estado.sobres[sobre])} <small>(${dif > 0 ? '+' : '−'}${euros(Math.abs(dif))})</small></strong></li>`;
+        }).join('')}
+      </ul>
+      <button type="button" class="btn primario ancho" data-accion="cerrar-hoja">Perfecto</button>
+      <button type="button" class="btn secundario ancho" id="aj-deshacer">Deshacer</button>`);
+    dlg.querySelector('#aj-deshacer').addEventListener('click', () => {
+      for (const { sobre, dif } of cambios) db.estado.sobres[sobre] -= dif;
+      db.estado.ajustesSaldo = db.estado.ajustesSaldo.filter((r) => r !== registro);
+      guardar();
+      cerrarHoja();
+      toast('Ajuste deshecho');
+    });
+  }
+}
+
 // ---------- Actualizaciones ----------
 // La app de Android (y la web instalada) pueden quedarse abiertas días. Al volver a ella,
 // si se ha publicado una versión nueva, se recarga sola (nunca con una hoja abierta).
@@ -365,6 +412,7 @@ function iniciar() {
 
   revisar();
   pintar();
+  aplicarAjustesPreparados();
   accionDesdeUrl();
   pedirAlmacenamientoPersistente();
 
